@@ -47,8 +47,14 @@ src/downbeet/
   cli.py        the `downbeet` command (entry point `downbeet.cli:main`)
   log.py        structlog setup, which also routes uvicorn and stdlib logging to stdout
   settings.py   pydantic-settings model
+  metadata/     Lidarr's metadata API under /metadata
+    proxy.py    the six routes Lidarr calls
+    upstream.py pooled httpx client for the upstream metadata server, created in the app lifespan
 tests/
-  conftest.py   shared fixtures (settings, app, async HTTP client) and env isolation
+  conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
+  fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)
+dev/            throwaway spike environments, excluded from ruff
+docs/spikes/    spike write-ups
 ```
 
 New components from the README (metadata proxy, ID store, Lidarr client and so on) get their own

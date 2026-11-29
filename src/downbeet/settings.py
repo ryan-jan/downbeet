@@ -5,7 +5,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from platformdirs import user_data_path
-from pydantic import Field
+from pydantic import Field, HttpUrl
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -47,6 +47,13 @@ class Settings(BaseSettings):
     log_level: LogLevel = Field(default=LogLevel.INFO, description="Minimum level to log.")
     log_format: LogFormat = Field(
         default=LogFormat.JSON, description="`json` for machines, `console` for people."
+    )
+    metadata_upstream_url: HttpUrl = Field(
+        default=HttpUrl("https://api.lidarr.audio/api/v0.4"),
+        description="Lidarr metadata server that the proxy forwards to.",
+    )
+    metadata_upstream_timeout: float = Field(
+        default=30.0, gt=0, description="Seconds to wait for the metadata server."
     )
 
     @classmethod

@@ -132,6 +132,12 @@ albums listed in `recent/album`, so both feeds need the additions. Lidarr replac
 IDs on every refresh, so the proxy adds them to every album response, not just the first. Upstream
 redirects for merged IDs (308) must keep Lidarr on the proxy.
 
+Downbeet serves these routes under `/metadata`. To use it, set Lidarr's metadata source to
+`http://<downbeet>:8338/metadata` with Lidarr's API (`PUT /api/v1/config/metadataprovider`).
+Downbeet forwards to `https://api.lidarr.audio/api/v0.4` unless
+`DOWNBEET_METADATA_UPSTREAM_URL` says otherwise. It follows upstream redirects itself, passes
+upstream status codes through, and answers 503 when the upstream can't be reached.
+
 The response schema is in Lidarr's
 [`SkyHook/Resource`](https://github.com/Lidarr/Lidarr/tree/develop/src/NzbDrone.Core/MetadataSource/SkyHook/Resource)
 directory, and the server Lidarr normally talks to is
