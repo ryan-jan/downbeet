@@ -1,0 +1,216 @@
+"""Tells Lidarr about albums Downbeet tagged, and shows Lidarr's view of MusicBrainz matches.
+
+After an apply, files with real MusicBrainz IDs only need Lidarr to look again. Files tagged from
+another source with no MusicBrainz equivalent go through the bridge instead, with a mapping from the
+source ID to the Lidarr release the user chose (ADR 0002). Either way Lidarr refreshes the artist,
+so it has the release and any old IDs, and then rescans the album's folder. A refresh alone doesn't
+rescan files whose metadata didn't change.
+"""
+
+import asyncio
+from collections.abc import Callable, Iterable
+from pathlib import Path
+from typing import Protocol
+
+import structlog
+from pydantic import BaseModel
+
+from downbeet.lidarr.client import LidarrError
+from downbeet.lidarr.models import Album, Artist, Command
+from downbeet.lidarr.paths import PathMapper
+from downbeet.store.mappings import MappingError, MappingRepository, NewMapping, Origin
+from downbeet.tagging.models import (
+    ApplyResult,
+    LidarrAlbum,
+    MatchHow,
+    MatchResult,
+    MusicBrainzRelease,
+)
+
+log = structlog.get_logger(__name__)
+
+
+class HandoffClient(Protocol):
+    async def album(self, album_id: int) -> Album | None: ...
+    async def album_by_mbid(self, release_group_id: str) -> Album | None: ...
+    async def artist(self, artist_id: int) -> Artist | None: ...
+    async def artist_by_mbid(self, mbid: str) -> Artist | None: ...
+    async def refresh_artist(self, artist_id: int) -> Command: ...
+    async def wait_for_command(self, command_id: int, *, poll: float = 1.0) -> Command: ...
+    async def rescan_folders(
+        self, folders: Iterable[str], *, unmatched_too: bool = False
+    ) -> Command: ...
+
+
+# How long to wait for Lidarr to refresh an artist before rescanning anyway.
+REFRESH_TIME_LIMIT = 120.0
+
+Progress = Callable[[str], None]
+
+
+class BridgeTarget(BaseModel):
+    """The Lidarr release a source ID should be matched to, when MusicBrainz has no equivalent."""
+
+    lidarr_album_id: int
+    release_id: str
+
+
+class LidarrHandoff:
+    def __init__(
+        self,
+        client: HandoffClient,
+        mappings: MappingRepository,
+        paths: PathMapper,
+        *,
+        refresh_time_limit: float = REFRESH_TIME_LIMIT,
+        poll: float = 1.0,
+    ):
+        self._client = client
+        self._mappings = mappings
+        self._paths = paths
+        self._refresh_time_limit = refresh_time_limit
+        self._poll = poll
+
+    async def annotate(self, result: MatchResult, lidarr_album_id: int | None) -> None:
+        """Mark which matches Lidarr knows, and list the releases of the album they belong to."""
+        try:
+            album = await self._find_album(result, lidarr_album_id)
+            artist = None
+            if album is not None:
+                artist = album.artist or await self._client.artist(album.artist_id)
+        except LidarrError as exc:
+            log.warning("couldn't ask Lidarr about MusicBrainz matches", error=str(exc))
+            result.lidarr_error = str(exc)
+            return
+        if album is None:
+            return
+        releases = {r.foreign_release_id: r for r in album.releases}
+        for match in result.matches:
+            known = releases.get(match.id)
+            match.in_lidarr = known is not None
+            match.selected_in_lidarr = known is not None and known.monitored
+        result.lidarr_album = LidarrAlbum(
+            lidarr_album_id=album.id,
+            album_id=album.foreign_album_id,
+            title=album.title,
+            artist=artist.artist_name if artist else "",
+            releases=[
+                MusicBrainzRelease(
+                    id=r.foreign_release_id,
+                    title=r.title,
+                    country=", ".join(r.country) or None,
+                    track_count=r.track_count or None,
+                    release_group_id=album.foreign_album_id,
+                    how=MatchHow.LIDARR,
+                    in_lidarr=True,
+                    selected_in_lidarr=r.monitored,
+                )
+                for r in album.releases
+            ],
+        )
+
+    async def _find_album(self, result: MatchResult, lidarr_album_id: int | None) -> Album | None:
+        if lidarr_album_id is not None:
+            album = await self._client.album(lidarr_album_id)
+            if album is not None:
+                return album
+        groups = dict.fromkeys(m.release_group_id for m in result.matches if m.release_group_id)
+        for group in groups:
+            if (album := await self._client.album_by_mbid(group)) is not None:
+                return album
+        return None
+
+    async def after_apply(
+        self,
+        result: ApplyResult,
+        bridge: BridgeTarget | None,
+        progress: Progress = lambda _: None,
+    ) -> list[str]:
+        """Hand the tagged files over to Lidarr. Returns notes for the user on what happened."""
+        if result.musicbrainz_artist_id:
+            return await self._rescan(result.musicbrainz_artist_id, result.folder, progress)
+        if bridge is None:
+            return [
+                "The files have no MusicBrainz IDs and no Lidarr release was chosen, so Lidarr "
+                "won't match them."
+            ]
+        notes, artist_id = await self._bridge(result, bridge)
+        if artist_id is not None:
+            notes += await self._rescan(artist_id, result.folder, progress)
+        return notes
+
+    async def _rescan(self, artist_mbid: str, folder: str, progress: Progress) -> list[str]:
+        if not self._paths.visible_to_lidarr(folder):
+            return [
+                f"{folder} isn't in a folder Lidarr can see, so Lidarr will only match the files "
+                "once they're moved into its library."
+            ]
+        lidarr_folder = self._paths.to_lidarr(Path(folder))
+        try:
+            artist = await self._client.artist_by_mbid(artist_mbid)
+            if artist is None:
+                return ["Lidarr doesn't have the artist, so it wasn't asked to match the files."]
+            progress("asking Lidarr to refresh the artist")
+            command = await self._client.refresh_artist(artist.id)
+            try:
+                async with asyncio.timeout(self._refresh_time_limit):
+                    command = await self._client.wait_for_command(command.id, poll=self._poll)
+            except TimeoutError:
+                log.warning("Lidarr's artist refresh is taking a while", artist=artist.artist_name)
+            progress("asking Lidarr to rescan the folder")
+            # Lidarr may have scanned the files before, unmatched, so it must look again.
+            await self._client.rescan_folders([lidarr_folder], unmatched_too=True)
+        except LidarrError as exc:
+            log.warning("couldn't hand an album over to Lidarr", folder=folder, error=str(exc))
+            return [f"Couldn't ask Lidarr to match the files: {exc}"]
+        log.info(
+            "asked Lidarr to refresh and rescan",
+            artist=artist.artist_name,
+            folder=lidarr_folder,
+            refresh=command.status,
+        )
+        return [
+            f"Asked Lidarr to refresh {artist.artist_name} and rescan {lidarr_folder}, so it "
+            "matches the files."
+        ]
+
+    async def _bridge(
+        self, result: ApplyResult, bridge: BridgeTarget
+    ) -> tuple[list[str], str | None]:
+        """Records the mapping. Returns notes, and the artist to refresh when it was recorded."""
+        source_id = result.source_album_id or result.mb_albumid
+        try:
+            album = await self._client.album(bridge.lidarr_album_id)
+            if album is None:
+                return [
+                    f"Lidarr has no album {bridge.lidarr_album_id}, so no mapping was recorded."
+                ], None
+            if not any(r.foreign_release_id == bridge.release_id for r in album.releases):
+                return [f"{album.title} in Lidarr has no release {bridge.release_id}."], None
+            artist = album.artist or await self._client.artist(album.artist_id)
+        except LidarrError as exc:
+            log.warning("couldn't record a bridge mapping", source_id=source_id, error=str(exc))
+            return [f"Couldn't ask Lidarr about the album, so no mapping was recorded: {exc}"], None
+        if artist is None:
+            return [f"Lidarr has no artist for {album.title}, so no mapping was recorded."], None
+        new = NewMapping(
+            source_id=source_id,
+            source=result.source.lower(),
+            release_id=bridge.release_id,
+            album_id=album.foreign_album_id,
+            artist_id=artist.foreign_artist_id,
+            origin=Origin.UI,
+        )
+        try:
+            mapping, changed = await asyncio.to_thread(self._mappings.add, new)
+        except MappingError as exc:
+            return [f"No mapping was recorded: {exc}"], None
+        log.info(
+            "bridge mapping recorded",
+            source_id=mapping.source_id,
+            release_id=mapping.release_id,
+            changed=changed,
+        )
+        return [
+            f"Recorded {result.source} {source_id} as a release of {album.title} in Lidarr."
+        ], mapping.artist_id

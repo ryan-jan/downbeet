@@ -11,8 +11,8 @@ library manager. If you want a full web front end for a beets library, use
 
 > **Status:** phase 1, the Lidarr bridge, is done. [`docs/deploy.md`](docs/deploy.md) sets it up
 > beside Lidarr and explains how to turn it off again. Phase 2 is under way. The browser UI can take
-> an album from the inbox to tagged, and confirming the matching MusicBrainz release (#16), the
-> library view (#19) and login (#15) come next.
+> an album from the inbox to tagged, writing real MusicBrainz IDs alongside Discogs metadata where a
+> matching MusicBrainz release exists (#16). The library view (#19) and login (#15) come next.
 > [`CLAUDE.md`](CLAUDE.md) explains how to run, test and lint the code.
 
 ## Why

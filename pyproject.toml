@@ -44,8 +44,8 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-# mediafile ships without type hints.
-module = ["mediafile"]
+# mediafile and python3-discogs-client ship without type hints.
+module = ["mediafile", "discogs_client", "discogs_client.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

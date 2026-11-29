@@ -155,8 +155,17 @@ class LidarrClient:
         body = {"name": "RefreshArtist", "artistIds": [artist_id]}
         return Command.model_validate(await self._request("POST", "/command", json=body))
 
-    async def rescan_folders(self, folders: Iterable[str]) -> Command:
-        body = {"name": "RescanFolders", "folders": list(folders)}
+    async def rescan_folders(
+        self, folders: Iterable[str], *, unmatched_too: bool = False
+    ) -> Command:
+        """Scan folders for new or changed files.
+
+        Lidarr's default skips files it has seen before and that haven't changed. With
+        `unmatched_too`, it looks again at every file it hasn't matched, as after retagging.
+        """
+        body: dict[str, object] = {"name": "RescanFolders", "folders": list(folders)}
+        if unmatched_too:
+            body["filter"] = "matched"
         return Command.model_validate(await self._request("POST", "/command", json=body))
 
     async def command(self, command_id: int) -> Command:

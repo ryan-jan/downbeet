@@ -16,6 +16,7 @@ from downbeet.api import mappings as mappings_api
 from downbeet.api import proposals as proposals_api
 from downbeet.api import tagging as tagging_api
 from downbeet.backfill import Backfill, backfill_runner
+from downbeet.handoff import LidarrHandoff
 from downbeet.inbox import FolderWatcher, InboxFeed, mark_from_tagging
 from downbeet.lidarr import LidarrClient, PathMapper, RefreshTrigger
 from downbeet.proposals import Proposer, proposer_runner
@@ -128,6 +129,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 settings.effective_tagging_roots,
                 preview_time_limit=settings.tagging_preview_time_limit,
                 apply_time_limit=settings.tagging_apply_time_limit,
+                handoff=(
+                    LidarrHandoff(app.state.lidarr, app.state.mappings, app.state.paths)
+                    if app.state.lidarr is not None
+                    else None
+                ),
             )
             inbox = app.state.inbox
 

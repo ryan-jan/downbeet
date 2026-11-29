@@ -297,6 +297,10 @@ export interface paths {
         /**
          * Start Apply
          * @description Apply a chosen candidate through beets' import pipeline and write the tags in place.
+         *
+         *     A release from a source other than MusicBrainz needs the matching MusicBrainz release
+         *     confirmed, or confirmation that there isn't one. Afterwards Lidarr, when connected, is asked
+         *     to refresh the artist, and a bridge mapping is recorded if a Lidarr release was given.
          */
         post: operations["start_apply_api_tagging_apply_post"];
         delete?: never;
@@ -356,6 +360,29 @@ export interface paths {
         get: operations["job_events_api_tagging_jobs__job_id__events_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tagging/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Match
+         * @description Look for MusicBrainz releases that are the same pressing as a candidate (ADR 0002).
+         *
+         *     Tries the release's Discogs link in MusicBrainz, then its barcode, then its catalogue number.
+         *     With Lidarr connected, the result also lists the releases of the matching Lidarr album.
+         */
+        post: operations["start_match_api_tagging_match_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -563,6 +590,27 @@ export interface components {
             /** Folder */
             folder: string;
             /**
+             * Lidarr Album Id
+             * @description With no MusicBrainz equivalent, the Lidarr album to bridge to.
+             */
+            lidarr_album_id?: number | null;
+            /**
+             * Lidarr Release Id
+             * @description The release of that Lidarr album the files should match.
+             */
+            lidarr_release_id?: string | null;
+            /**
+             * Musicbrainz Release Id
+             * @description The MusicBrainz release confirmed as the same pressing. Its IDs are written over the other source's.
+             */
+            musicbrainz_release_id?: string | null;
+            /**
+             * No Musicbrainz Release
+             * @description Confirms MusicBrainz has no equivalent of the release.
+             * @default false
+             */
+            no_musicbrainz_release: boolean;
+            /**
              * Source
              * @description The candidate's source, for example Discogs.
              */
@@ -584,10 +632,20 @@ export interface components {
             genres?: string[];
             /** Mb Albumid */
             mb_albumid: string;
+            /** Musicbrainz Artist Id */
+            musicbrainz_artist_id?: string | null;
+            /** Musicbrainz Release Group Id */
+            musicbrainz_release_group_id?: string | null;
+            /** Musicbrainz Release Id */
+            musicbrainz_release_id?: string | null;
             /** New Files */
             new_files?: string[];
             /** Source */
             source: string;
+            /** Source Album Id */
+            source_album_id?: string | null;
+            /** Source Release Tag */
+            source_release_tag?: string | null;
         };
         /** BackfillReport */
         BackfillReport: {
@@ -794,12 +852,31 @@ export interface components {
          * JobKind
          * @enum {string}
          */
-        JobKind: "preview" | "apply";
+        JobKind: "preview" | "match" | "apply";
         /**
          * JobState
          * @enum {string}
          */
         JobState: "queued" | "running" | "completed" | "failed";
+        /**
+         * LidarrAlbum
+         * @description The Lidarr album a match belongs to, so the user can pick any of its releases.
+         */
+        LidarrAlbum: {
+            /** Album Id */
+            album_id: string;
+            /**
+             * Artist
+             * @default
+             */
+            artist: string;
+            /** Lidarr Album Id */
+            lidarr_album_id: number;
+            /** Releases */
+            releases?: components["schemas"]["MusicBrainzRelease"][];
+            /** Title */
+            title: string;
+        };
         /** LidarrHealth */
         LidarrHealth: {
             /** Configured */
@@ -835,6 +912,88 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /**
+         * MatchHow
+         * @enum {string}
+         */
+        MatchHow: "link" | "barcode" | "catalogue_number" | "lidarr";
+        /** MatchRequest */
+        MatchRequest: {
+            /**
+             * Album Id
+             * @description The candidate's release ID at that source.
+             */
+            album_id: string;
+            /** Folder */
+            folder: string;
+            /**
+             * Lidarr Album Id
+             * @description The Lidarr album the folder probably is, to list its releases.
+             */
+            lidarr_album_id?: number | null;
+            /**
+             * Source
+             * @description The candidate's source. Only Discogs is supported.
+             */
+            source: string;
+        };
+        /** MatchResult */
+        MatchResult: {
+            /** Album Id */
+            album_id: string;
+            lidarr_album?: components["schemas"]["LidarrAlbum"] | null;
+            /** Lidarr Error */
+            lidarr_error?: string | null;
+            /** Matches */
+            matches?: components["schemas"]["MusicBrainzRelease"][];
+            /** Source */
+            source: string;
+        };
+        /**
+         * MusicBrainzRelease
+         * @description A MusicBrainz release that may be the same pressing as another source's release.
+         */
+        MusicBrainzRelease: {
+            /**
+             * Artist
+             * @default
+             */
+            artist: string;
+            /** Barcode */
+            barcode?: string | null;
+            /** Catalognum */
+            catalognum?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Date */
+            date?: string | null;
+            how: components["schemas"]["MatchHow"];
+            /** Id */
+            id: string;
+            /**
+             * In Lidarr
+             * @default false
+             */
+            in_lidarr: boolean;
+            /** Label */
+            label?: string | null;
+            /** Media */
+            media?: string | null;
+            /** Release Group Id */
+            release_group_id?: string | null;
+            /**
+             * Selected In Lidarr
+             * @default false
+             */
+            selected_in_lidarr: boolean;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Track Count */
+            track_count?: number | null;
         };
         /** NewMapping */
         NewMapping: {
@@ -1010,10 +1169,12 @@ export interface components {
             /** Id */
             id: string;
             kind: components["schemas"]["JobKind"];
+            /** Notes */
+            notes?: string[];
             /** Progress */
             progress?: string[];
             /** Result */
-            result?: components["schemas"]["PreviewResult"] | components["schemas"]["ApplyResult"] | null;
+            result?: components["schemas"]["PreviewResult"] | components["schemas"]["MatchResult"] | components["schemas"]["ApplyResult"] | null;
             /** @default queued */
             state: components["schemas"]["JobState"];
         };
@@ -1927,6 +2088,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    start_match_api_tagging_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaggingJob"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

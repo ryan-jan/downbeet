@@ -107,8 +107,10 @@ src/downbeet/
   jobs.py       JobRunner and run_reporting, shared by the backfill and the proposal scan
   inbox.py      fills the inbox: InboxFeed (Lidarr scan, rejected proposals, webhook), FolderWatcher
   folders.py    check_folder against the tagging roots, shared by tagging and the inbox
+  handoff.py    after an apply, refreshes Lidarr or records a bridge mapping. Lidarr's view of matches
   tagging/      beets as a tagger (ADR 0001), optional (on when DOWNBEET_BEETS_CONFIG_DIR is set)
-    worker.py   runs in the worker process: init, preview (tag_album), apply (ImportSession.run)
+    worker.py   runs in the worker process: init, preview (tag_album), match_musicbrainz (ADR 0002),
+                apply (ImportSession.run, then MusicBrainz IDs over another source's)
     supervisor.py spawns the worker, one call at a time, kills and replaces it on hang or crash
     service.py  folder checks against the tagging roots, in-memory jobs, events for SSE
     models.py   results shared by the worker and the API
@@ -117,7 +119,7 @@ src/downbeet/
     mappings.py /api/mappings, which asks for a refresh after each change
     backfill.py /api/backfill, which starts a backfill in the server and reports on it
     proposals.py /api/proposals: scan, list, accept and reject
-    tagging.py  /api/tagging: preview, apply, jobs and their SSE events, status
+    tagging.py  /api/tagging: preview, match, apply, jobs and their SSE events, status
     inbox.py    /api/inbox: list, add, skip, reopen, and the Lidarr webhook
 tests/
   conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
@@ -127,7 +129,7 @@ Dockerfile      multi-stage uv build, runs `downbeet serve` as UID 1000 by defau
 frontend/       the browser UI (see Frontend below)
   src/routes/   pages, as TanStack Router file routes
   src/components/  shared components, with shadcn/ui's in components/ui
-  src/lib/      jobs (SSE), hotkeys, compare and ID helpers, with Vitest tests
+  src/lib/      jobs (SSE), hotkeys, compare, ID and confirmation helpers, with Vitest tests
 dev/            throwaway spike environments, excluded from ruff
 tests/beets_sample.py and tests/fixtures/beets/  sample album and recorded MusicBrainz and Discogs
                 responses. Re-record with dev/beets-tagger/record_fixtures.py

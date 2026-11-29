@@ -27,17 +27,31 @@ TRACKS = [
 ]
 DISCOGS_JAPAN = "3064618"
 MUSICBRAINZ_JAPAN = "e9a123bd-711f-4e19-a06f-5aff5330daa8"
+# The UK CD, which MusicBrainz doesn't link to from Discogs but has under the same barcode. It has
+# ten tracks, so it can't lend its IDs to the eleven-track Japanese pressing.
+DISCOGS_UK_CD = "11178006"
+MUSICBRAINZ_UK_CD = "87888070-1b25-4830-aebc-dee490058b74"
 # Recorded Discogs URLs carry this in place of the real token.
 DISCOGS_TOKEN = "test-discogs-token"  # noqa: S105
 
 
+# The Japanese pressing's track lengths in seconds, from MusicBrainz.
+LENGTHS = [306.2, 254.0, 238.0, 260.0, 296.4, 227.7, 238.0, 309.6, 221.0, 304.1, 306.3]
+
+
 def make_album(folder: Path) -> Path:
-    """Eleven short silent FLACs tagged like a rip of Portishead's Dummy, with no IDs."""
+    """Eleven silent FLACs tagged like a rip of Portishead's Dummy, with no IDs.
+
+    Each file holds a fraction of a second of audio but claims the real track's length, which is
+    what beets reads, so the length checks behave as they would on a real rip.
+    """
     folder.mkdir(parents=True, exist_ok=True)
-    for number, title in enumerate(TRACKS, start=1):
+    for number, (title, length) in enumerate(zip(TRACKS, LENGTHS, strict=True), start=1):
         path = folder / f"{number:02d} - {title}.flac"
         shutil.copy(AUDIO / "silence.flac", path)
         f = mediafile.MediaFile(path)
+        info = f.mgfile.info
+        info.total_samples = round(length * info.sample_rate)
         f.artist = f.albumartist = "Portishead"
         f.album = "Dummy"
         f.title = title

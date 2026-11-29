@@ -39,3 +39,11 @@ def test_to_lidarr(mapper: PathMapper, local: str, lidarr: str) -> None:
 
 def test_no_mappings_is_the_identity() -> None:
     assert PathMapper({}).to_local("/music/a.flac") == Path("/music/a.flac")
+
+
+def test_knows_which_paths_lidarr_can_see() -> None:
+    mapper = PathMapper({"/data/music": "/music"})
+
+    assert mapper.visible_to_lidarr("/music/Portishead/Dummy")
+    assert not mapper.visible_to_lidarr("/incoming/Dummy")
+    assert PathMapper({}).visible_to_lidarr("/anywhere")

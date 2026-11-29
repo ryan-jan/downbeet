@@ -3,7 +3,7 @@
 import asyncio
 import uuid
 from collections import OrderedDict
-from collections.abc import AsyncIterator, Callable, Iterable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -13,8 +13,9 @@ import structlog
 from pydantic import BaseModel, Field, PrivateAttr
 
 from downbeet.folders import check_folder
+from downbeet.handoff import BridgeTarget
 from downbeet.tagging import worker
-from downbeet.tagging.models import ApplyResult, PluginStatus, PreviewResult
+from downbeet.tagging.models import ApplyResult, MatchResult, PluginStatus, PreviewResult
 from downbeet.tagging.supervisor import WorkerError
 
 log = structlog.get_logger(__name__)
@@ -24,6 +25,7 @@ MAX_JOBS = 200
 
 class JobKind(StrEnum):
     PREVIEW = "preview"
+    MATCH = "match"
     APPLY = "apply"
 
 
@@ -45,8 +47,10 @@ class TaggingJob(BaseModel):
     folder: str
     state: JobState = JobState.QUEUED
     progress: list[str] = Field(default_factory=list)
-    result: PreviewResult | ApplyResult | None = None
+    result: PreviewResult | MatchResult | ApplyResult | None = None
     error: str | None = None
+    # What happened after the worker finished, such as asking Lidarr to refresh.
+    notes: list[str] = Field(default_factory=list)
     created_at: datetime
     finished_at: datetime | None = None
 
@@ -56,6 +60,13 @@ class TaggingJob(BaseModel):
     @property
     def finished(self) -> bool:
         return self.state in (JobState.COMPLETED, JobState.FAILED)
+
+    def report(self, message: str) -> None:
+        """Records a progress message and tells followers."""
+        if self.state is JobState.QUEUED:
+            self.state = JobState.RUNNING
+        self.progress.append(message)
+        self.emit("progress", {"message": message})
 
     def emit(self, event: str, data: dict[str, Any]) -> None:
         self._events.append(JobEvent(event=event, data=data))
@@ -86,6 +97,20 @@ class Worker(Protocol):
     ) -> Any: ...
 
 
+class Handoff(Protocol):
+    async def annotate(self, result: MatchResult, lidarr_album_id: int | None) -> None: ...
+    async def after_apply(
+        self,
+        result: ApplyResult,
+        bridge: BridgeTarget | None,
+        progress: Callable[[str], None],
+    ) -> list[str]: ...
+
+
+Result = PreviewResult | MatchResult | ApplyResult
+After = Callable[[TaggingJob], Awaitable[None]]
+
+
 class TaggingService:
     def __init__(
         self,
@@ -94,8 +119,11 @@ class TaggingService:
         *,
         preview_time_limit: float,
         apply_time_limit: float,
+        handoff: Handoff | None = None,
     ):
         self._worker = worker_supervisor
+        # Lidarr's part, when Downbeet is connected to Lidarr.
+        self.handoff = handoff
         self.roots = [Path(r).resolve() for r in roots]
         self._preview_limit = preview_time_limit
         self._apply_limit = apply_time_limit
@@ -127,15 +155,53 @@ class TaggingService:
             PreviewResult,
         )
 
-    async def apply(self, folder: str, source: str, album_id: str) -> TaggingJob:
+    async def match(
+        self, folder: str, source: str, album_id: str, lidarr_album_id: int | None = None
+    ) -> TaggingJob:
+        """MusicBrainz releases that may match a candidate, with Lidarr's view where it has one.
+
+        The folder only files the job with the album's others, so a page can find it again.
+        """
         path = await asyncio.to_thread(self.check_folder, folder)
+        handoff = self.handoff
+
+        async def annotate(job: TaggingJob) -> None:
+            if handoff is not None and isinstance(job.result, MatchResult):
+                await handoff.annotate(job.result, lidarr_album_id)
+
+        return self._submit(
+            JobKind.MATCH,
+            path,
+            worker.match_musicbrainz,
+            (source, album_id),
+            self._preview_limit,
+            MatchResult,
+            after=annotate,
+        )
+
+    async def apply(
+        self,
+        folder: str,
+        source: str,
+        album_id: str,
+        musicbrainz_release_id: str | None = None,
+        bridge: BridgeTarget | None = None,
+    ) -> TaggingJob:
+        path = await asyncio.to_thread(self.check_folder, folder)
+        handoff = self.handoff
+
+        async def hand_over(job: TaggingJob) -> None:
+            if handoff is not None and isinstance(job.result, ApplyResult):
+                job.notes += await handoff.after_apply(job.result, bridge, job.report)
+
         return self._submit(
             JobKind.APPLY,
             path,
             worker.apply,
-            (path, source, album_id),
+            (path, source, album_id, musicbrainz_release_id),
             self._apply_limit,
             ApplyResult,
+            after=hand_over,
         )
 
     def get(self, job_id: str) -> TaggingJob | None:
@@ -166,6 +232,16 @@ class TaggingService:
             task.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)
 
+    @staticmethod
+    async def _after(job: TaggingJob, after: After) -> None:
+        # The worker's part succeeded and the files may already be written, so a failure here
+        # is a note on the job, never a failed job.
+        try:
+            await after(job)
+        except Exception as exc:
+            log.exception("a step after a tagging job failed", job_id=job.id)
+            job.notes.append(f"Something went wrong afterwards: {type(exc).__name__}: {exc}")
+
     def _notify(self, job: TaggingJob) -> None:
         for listener in self.listeners:
             try:
@@ -180,7 +256,8 @@ class TaggingService:
         function: Callable[..., Any],
         args: tuple[Any, ...],
         time_limit: float,
-        result_type: type[PreviewResult] | type[ApplyResult],
+        result_type: type[Result],
+        after: After | None = None,
     ) -> TaggingJob:
         job = TaggingJob(
             id=uuid.uuid4().hex, kind=kind, folder=folder, created_at=datetime.now(UTC)
@@ -192,17 +269,13 @@ class TaggingService:
         self._notify(job)
 
         async def run() -> None:
-            def on_progress(message: str) -> None:
-                if job.state is JobState.QUEUED:
-                    job.state = JobState.RUNNING
-                job.progress.append(message)
-                job.emit("progress", {"message": message})
-
             try:
                 raw = await self._worker.call(
-                    function, *args, time_limit=time_limit, on_progress=on_progress
+                    function, *args, time_limit=time_limit, on_progress=job.report
                 )
                 job.result = result_type.model_validate(raw)
+                if after is not None:
+                    await self._after(job, after)
                 job.state = JobState.COMPLETED
             except WorkerError as exc:
                 job.error = str(exc)

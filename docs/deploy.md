@@ -221,6 +221,17 @@ from it to search for candidates, compare them with your files, and apply one. K
 work like beets' prompts: `j` and `k` choose a candidate, `a` applies it, `/` searches by release ID,
 `s` skips the album and `n` moves to the next one. One folder is one item, whichever of these found it.
 
+A Discogs candidate needs one more decision before it can be applied, which ADR 0002 explains.
+Downbeet looks for the MusicBrainz release that's the same pressing, first through the release's
+Discogs link in MusicBrainz, then its barcode, then its catalogue number. Choose one of the releases
+it finds (`1` to `9`), or say MusicBrainz has none (`0`). Nothing is chosen for you, even when there's
+only one. With a MusicBrainz release, the files get Discogs' metadata and that release's MusicBrainz
+IDs, the Discogs release ID goes into a `DISCOGS_RELEASE_ID` tag, and Downbeet asks Lidarr to refresh
+the artist so it matches the files itself. Downbeet refuses a release whose track count or track
+lengths don't fit the files, before it writes anything. With no MusicBrainz equivalent, the files
+keep the Discogs ID in the MusicBrainz tags. If Lidarr has the album, choose which of its releases
+they are, and Downbeet records a mapping for the bridge and refreshes the artist.
+
 * **Lidarr's unmatched albums.** Whenever you run `downbeet propose`, and every
   `DOWNBEET_LIDARR_SCAN_INTERVAL_MINUTES` if you set it, Downbeet asks Lidarr what it would do with
   each folder of unmatched files. The schedule is off by default, because each scan asks Lidarr about

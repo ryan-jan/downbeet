@@ -85,6 +85,48 @@
             "title": "Folder",
             "type": "string"
           },
+          "lidarr_album_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With no MusicBrainz equivalent, the Lidarr album to bridge to.",
+            "title": "Lidarr Album Id"
+          },
+          "lidarr_release_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The release of that Lidarr album the files should match.",
+            "title": "Lidarr Release Id"
+          },
+          "musicbrainz_release_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The MusicBrainz release confirmed as the same pressing. Its IDs are written over the other source's.",
+            "title": "Musicbrainz Release Id"
+          },
+          "no_musicbrainz_release": {
+            "default": false,
+            "description": "Confirms MusicBrainz has no equivalent of the release.",
+            "title": "No Musicbrainz Release",
+            "type": "boolean"
+          },
           "source": {
             "description": "The candidate's source, for example Discogs.",
             "title": "Source",
@@ -139,6 +181,39 @@
             "title": "Mb Albumid",
             "type": "string"
           },
+          "musicbrainz_artist_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Musicbrainz Artist Id"
+          },
+          "musicbrainz_release_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Musicbrainz Release Group Id"
+          },
+          "musicbrainz_release_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Musicbrainz Release Id"
+          },
           "new_files": {
             "items": {
               "type": "string"
@@ -149,6 +224,28 @@
           "source": {
             "title": "Source",
             "type": "string"
+          },
+          "source_album_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Album Id"
+          },
+          "source_release_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Release Tag"
           }
         },
         "required": [
@@ -854,6 +951,7 @@
       "JobKind": {
         "enum": [
           "preview",
+          "match",
           "apply"
         ],
         "title": "JobKind",
@@ -868,6 +966,42 @@
         ],
         "title": "JobState",
         "type": "string"
+      },
+      "LidarrAlbum": {
+        "description": "The Lidarr album a match belongs to, so the user can pick any of its releases.",
+        "properties": {
+          "album_id": {
+            "title": "Album Id",
+            "type": "string"
+          },
+          "artist": {
+            "default": "",
+            "title": "Artist",
+            "type": "string"
+          },
+          "lidarr_album_id": {
+            "title": "Lidarr Album Id",
+            "type": "integer"
+          },
+          "releases": {
+            "items": {
+              "$ref": "#/components/schemas/MusicBrainzRelease"
+            },
+            "title": "Releases",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lidarr_album_id",
+          "album_id",
+          "title"
+        ],
+        "title": "LidarrAlbum",
+        "type": "object"
       },
       "LidarrHealth": {
         "properties": {
@@ -966,6 +1100,225 @@
           "updated_at"
         ],
         "title": "Mapping",
+        "type": "object"
+      },
+      "MatchHow": {
+        "enum": [
+          "link",
+          "barcode",
+          "catalogue_number",
+          "lidarr"
+        ],
+        "title": "MatchHow",
+        "type": "string"
+      },
+      "MatchRequest": {
+        "properties": {
+          "album_id": {
+            "description": "The candidate's release ID at that source.",
+            "title": "Album Id",
+            "type": "string"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          },
+          "lidarr_album_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Lidarr album the folder probably is, to list its releases.",
+            "title": "Lidarr Album Id"
+          },
+          "source": {
+            "description": "The candidate's source. Only Discogs is supported.",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder",
+          "source",
+          "album_id"
+        ],
+        "title": "MatchRequest",
+        "type": "object"
+      },
+      "MatchResult": {
+        "properties": {
+          "album_id": {
+            "title": "Album Id",
+            "type": "string"
+          },
+          "lidarr_album": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LidarrAlbum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lidarr_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lidarr Error"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/MusicBrainzRelease"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "album_id"
+        ],
+        "title": "MatchResult",
+        "type": "object"
+      },
+      "MusicBrainzRelease": {
+        "description": "A MusicBrainz release that may be the same pressing as another source's release.",
+        "properties": {
+          "artist": {
+            "default": "",
+            "title": "Artist",
+            "type": "string"
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barcode"
+          },
+          "catalognum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalognum"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "how": {
+            "$ref": "#/components/schemas/MatchHow"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "in_lidarr": {
+            "default": false,
+            "title": "In Lidarr",
+            "type": "boolean"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media"
+          },
+          "release_group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Group Id"
+          },
+          "selected_in_lidarr": {
+            "default": false,
+            "title": "Selected In Lidarr",
+            "type": "boolean"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "track_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Count"
+          }
+        },
+        "required": [
+          "id",
+          "how"
+        ],
+        "title": "MusicBrainzRelease",
         "type": "object"
       },
       "NewMapping": {
@@ -1405,6 +1758,13 @@
           "kind": {
             "$ref": "#/components/schemas/JobKind"
           },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
           "progress": {
             "items": {
               "type": "string"
@@ -1416,6 +1776,9 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PreviewResult"
+              },
+              {
+                "$ref": "#/components/schemas/MatchResult"
               },
               {
                 "$ref": "#/components/schemas/ApplyResult"
@@ -1648,7 +2011,7 @@
   },
   "info": {
     "title": "Downbeet",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2585,7 +2948,7 @@
     },
     "/api/tagging/apply": {
       "post": {
-        "description": "Apply a chosen candidate through beets' import pipeline and write the tags in place.",
+        "description": "Apply a chosen candidate through beets' import pipeline and write the tags in place.\n\nA release from a source other than MusicBrainz needs the matching MusicBrainz release\nconfirmed, or confirmation that there isn't one. Afterwards Lidarr, when connected, is asked\nto refresh the artist, and a bridge mapping is recorded if a Lidarr release was given.",
         "operationId": "start_apply_api_tagging_apply_post",
         "requestBody": {
           "content": {
@@ -2775,6 +3138,44 @@
           }
         },
         "summary": "Job Events",
+        "tags": [
+          "tagging"
+        ]
+      }
+    },
+    "/api/tagging/match": {
+      "post": {
+        "description": "Look for MusicBrainz releases that are the same pressing as a candidate (ADR 0002).\n\nTries the release's Discogs link in MusicBrainz, then its barcode, then its catalogue number.\nWith Lidarr connected, the result also lists the releases of the matching Lidarr album.",
+        "operationId": "start_match_api_tagging_match_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaggingJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Start Match",
         "tags": [
           "tagging"
         ]

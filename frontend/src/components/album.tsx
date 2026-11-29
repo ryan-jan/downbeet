@@ -340,39 +340,45 @@ export function ApplyPanel({
   candidate,
   job,
   applying,
+  unconfirmed,
   onApply,
 }: {
   candidate: Candidate
   job?: TaggingJob
   applying: boolean
+  /** Why the candidate can't be applied yet, when it needs a MusicBrainz decision first. */
+  unconfirmed?: string
   onApply: () => void
 }) {
-  const steps = ['looking the release up again', 'applying metadata and running plugins']
   const done = job?.progress?.length ?? 0
   const outcome = job && isApply(job.result) ? job.result : undefined
+  // Rough, since MusicBrainz IDs and Lidarr each add steps. Enough to show it moving.
+  const steps = 5
 
   return (
     <Card>
       <CardContent className="space-y-3 pt-6">
-        {candidate.source !== 'MusicBrainz' && (
-          <p className="text-sm text-muted-foreground">
-            For now this writes the {candidate.source} IDs, as beets does. Confirming the matching
-            MusicBrainz release, so Lidarr matches natively, arrives with #16.
-          </p>
-        )}
         {applying ? (
           <div className="space-y-2">
-            <Progress value={(done / steps.length) * 100} />
+            <Progress value={Math.min(done / steps, 1) * 100} />
             <p className="text-sm text-muted-foreground">{job?.progress?.at(-1) ?? 'Starting'}…</p>
           </div>
         ) : outcome ? (
           <Alert>
             <CheckIcon />
             <AlertTitle>Tagged as {outcome.album}</AlertTitle>
-            <AlertDescription>
-              Release ID {outcome.mb_albumid}
-              {outcome.genres?.length ? ` · ${outcome.genres.join(', ')}` : ''}
-              {outcome.new_files?.length ? ` · added ${outcome.new_files.join(', ')}` : ''}
+            <AlertDescription className="space-y-1">
+              <p>
+                {outcome.musicbrainz_release_id
+                  ? `MusicBrainz release ${outcome.musicbrainz_release_id}`
+                  : `${outcome.source} release ${outcome.mb_albumid} in the MusicBrainz tags`}
+                {outcome.source_release_tag
+                  ? ` · ${outcome.source} ID kept in ${outcome.source_release_tag}`
+                  : ''}
+                {outcome.genres?.length ? ` · ${outcome.genres.join(', ')}` : ''}
+                {outcome.new_files?.length ? ` · added ${outcome.new_files.join(', ')}` : ''}
+              </p>
+              {job?.notes?.map((note) => <p key={note}>{note}</p>)}
             </AlertDescription>
           </Alert>
         ) : job?.state === 'failed' ? (
@@ -381,7 +387,8 @@ export function ApplyPanel({
             <AlertDescription>{job.error}</AlertDescription>
           </Alert>
         ) : null}
-        <Button onClick={onApply} disabled={applying} className="w-full sm:w-auto">
+        {unconfirmed && !applying && <p className="text-sm text-muted-foreground">{unconfirmed}</p>}
+        <Button onClick={onApply} disabled={applying || !!unconfirmed} className="w-full sm:w-auto">
           <CheckIcon /> Apply {candidate.source} release <Kbd>a</Kbd>
         </Button>
       </CardContent>

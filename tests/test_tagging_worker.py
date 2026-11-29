@@ -5,11 +5,14 @@ process, and put back afterwards. The recordings come from dev/beets-tagger/reco
 """
 
 import gzip
+import json
 import os
+import re
 import sys
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import beets_sample
 import mediafile
@@ -17,7 +20,11 @@ import pytest
 import responses
 
 from downbeet.tagging import worker
+from downbeet.tagging.models import MatchHow
 from downbeet.tagging.supervisor import WorkerInit, WorkerState, WorkerSupervisor
+
+PORTISHEAD = "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11"
+DUMMY = "48140466-cff6-3222-bd55-63c27e43190d"
 
 
 @pytest.fixture(scope="module")
@@ -115,6 +122,11 @@ class TestApply:
         result = worker.apply(str(album), source, album_id)
 
         assert (result.source, result.album_id, result.mb_albumid) == (source, album_id, album_id)
+        assert result.source_album_id == album_id
+        # Only a MusicBrainz release gives real MusicBrainz IDs without being asked to.
+        native = source == "MusicBrainz"
+        assert result.musicbrainz_release_id == (album_id if native else None)
+        assert result.musicbrainz_artist_id == (PORTISHEAD if native else None)
         assert sorted(p.name for p in album.iterdir()) == names
         assert {p.name: p.stat().st_ino for p in album.iterdir()} == inodes
         tags = mediafile.MediaFile(album / "01 - Mysterons.flac")
@@ -130,6 +142,138 @@ class TestApply:
 
         assert mediafile.MediaFile(album / "01 - Mysterons.flac").mb_albumid is None
         assert leftover_libraries() == before
+
+    def test_writes_musicbrainz_ids_over_another_sources(self, album: Path) -> None:
+        result = worker.apply(
+            str(album),
+            "Discogs",
+            beets_sample.DISCOGS_JAPAN,
+            beets_sample.MUSICBRAINZ_JAPAN,
+        )
+
+        assert (result.mb_albumid, result.source_album_id) == (
+            beets_sample.MUSICBRAINZ_JAPAN,
+            beets_sample.DISCOGS_JAPAN,
+        )
+        assert (result.musicbrainz_release_group_id, result.musicbrainz_artist_id) == (
+            DUMMY,
+            PORTISHEAD,
+        )
+        assert result.source_release_tag == "DISCOGS_RELEASE_ID"
+        files = [mediafile.MediaFile(p) for p in sorted(album.glob("*.flac"))]
+        assert {f.mb_albumid for f in files} == {beets_sample.MUSICBRAINZ_JAPAN}
+        assert {f.mb_releasegroupid for f in files} == {DUMMY}
+        assert {f.mb_albumartistid for f in files} == {PORTISHEAD}
+        assert {f.mb_artistid for f in files} == {PORTISHEAD}
+        assert {f.discogs_release_id for f in files} == {beets_sample.DISCOGS_JAPAN}
+        # Every file gets its own recording and release track.
+        assert len({f.mb_trackid for f in files}) == len({f.mb_releasetrackid for f in files}) == 11
+        assert None not in {f.mb_trackid for f in files}
+        # The rest of the metadata is still Discogs'.
+        assert (files[0].title, files[0].catalognum) == ("Mysterons", "POCD-1153")
+
+    def test_a_different_pressing_writes_nothing(self, album: Path) -> None:
+        before = leftover_libraries()
+
+        with pytest.raises(
+            worker.TaggingError, match="11 tracks but the MusicBrainz release has 10"
+        ):
+            worker.apply(
+                str(album),
+                "Discogs",
+                beets_sample.DISCOGS_JAPAN,
+                beets_sample.MUSICBRAINZ_UK_CD,
+            )
+
+        tags = mediafile.MediaFile(album / "01 - Mysterons.flac")
+        assert (tags.mb_albumid, tags.catalognum) == (None, None)
+        assert leftover_libraries() == before
+
+    def test_a_musicbrainz_release_needs_no_musicbrainz_ids(self, album: Path) -> None:
+        with pytest.raises(worker.TaggingError, match="already has MusicBrainz IDs"):
+            worker.apply(
+                str(album),
+                "MusicBrainz",
+                beets_sample.MUSICBRAINZ_JAPAN,
+                beets_sample.MUSICBRAINZ_JAPAN,
+            )
+
+
+@pytest.mark.usefixtures("beets", "recorded")
+class TestMatchMusicBrainz:
+    def test_finds_the_release_linked_from_discogs(self) -> None:
+        steps: list[str] = []
+
+        result = worker.match_musicbrainz(
+            "Discogs", beets_sample.DISCOGS_JAPAN, progress=steps.append
+        )
+
+        assert len(steps) == 1
+        [match] = result.matches
+        assert (match.id, match.how, match.release_group_id) == (
+            beets_sample.MUSICBRAINZ_JAPAN,
+            MatchHow.LINK,
+            DUMMY,
+        )
+        assert (match.artist, match.country, match.catalognum, match.media, match.track_count) == (
+            "Portishead",
+            "JP",
+            "POCD-1153",
+            "CD",
+            11,
+        )
+
+    def test_falls_back_to_the_barcode(self) -> None:
+        result = worker.match_musicbrainz("Discogs", beets_sample.DISCOGS_UK_CD)
+
+        found = {m.id: m for m in result.matches}
+        assert beets_sample.MUSICBRAINZ_UK_CD in found
+        assert {m.how for m in result.matches} == {MatchHow.BARCODE}
+        assert found[beets_sample.MUSICBRAINZ_UK_CD].track_count == 10
+
+    def test_only_discogs_releases_can_be_matched(self) -> None:
+        with pytest.raises(worker.TaggingError, match="can't look for MusicBrainz releases"):
+            worker.match_musicbrainz("Bandcamp", "123")
+
+
+@pytest.mark.usefixtures("beets")
+def test_falls_back_to_the_catalogue_number_with_title_and_artist() -> None:
+    queries: list[str] = []
+
+    def search(request: Any) -> tuple[int, dict[str, str], str]:
+        queries.append(request.params["query"])
+        release = {
+            "id": beets_sample.MUSICBRAINZ_UK_CD,
+            "title": "Dummy",
+            "label-info": [{"catalog-number": "828 522-2", "label": {"name": "Go! Beat"}}],
+            "media": [{"format": "CD", "track-count": 10}],
+        }
+        return 200, {}, json.dumps({"releases": [release]})
+
+    with responses.RequestsMock() as mock:
+        mock.get(re.compile(r"https://musicbrainz\.org/ws/2/url.*"), status=404)
+        mock.get(
+            re.compile(r"https://api\.discogs\.com/releases/123.*"),
+            json={
+                "id": 123,
+                "title": "Dummy",
+                "artists": [{"name": "Portishead (2)"}],
+                "labels": [{"name": "Go! Beat", "catno": "828 522-2"}],
+                "identifiers": [],
+            },
+        )
+        mock.add_callback("GET", re.compile(r"https://musicbrainz\.org/ws/2/release\?.*"), search)
+
+        result = worker.match_musicbrainz("Discogs", "123")
+
+    assert queries == ['catno:"828 522-2" AND release:"Dummy" AND artist:"Portishead"']
+    [match] = result.matches
+    assert (match.how, match.catalognum, match.label, match.track_count) == (
+        MatchHow.CATALOGUE_NUMBER,
+        "828 522-2",
+        "Go! Beat",
+        10,
+    )
 
 
 @pytest.mark.usefixtures("beets")

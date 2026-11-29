@@ -12,6 +12,9 @@ export type InboxSource = Schemas['InboxSource']
 export type TaggingJob = Schemas['TaggingJob']
 export type PreviewResult = Schemas['PreviewResult']
 export type ApplyResult = Schemas['ApplyResult']
+export type MatchResult = Schemas['MatchResult']
+export type MusicBrainzRelease = Schemas['MusicBrainzRelease']
+export type LidarrAlbum = Schemas['LidarrAlbum']
 export type Candidate = Schemas['Candidate']
 export type TrackChange = Schemas['TrackChange']
 export type FileTags = Schemas['FileTags']
@@ -57,4 +60,8 @@ export function isPreview(result: TaggingJob['result']): result is PreviewResult
 
 export function isApply(result: TaggingJob['result']): result is ApplyResult {
   return !!result && 'mb_albumid' in result
+}
+
+export function isMatch(result: TaggingJob['result']): result is MatchResult {
+  return !!result && 'matches' in result
 }

@@ -183,6 +183,19 @@ class TestCommands:
             "folders": ["/music/Portishead"],
         }
 
+    async def test_rescan_unmatched_files_too(
+        self, client: LidarrClient, lidarr: respx.MockRouter
+    ) -> None:
+        route = lidarr.post("/command").respond(201, json=fixture("command-queued.json"))
+
+        await client.rescan_folders(["/music/Portishead/Dummy"], unmatched_too=True)
+
+        assert json.loads(route.calls.last.request.content) == {
+            "name": "RescanFolders",
+            "folders": ["/music/Portishead/Dummy"],
+            "filter": "matched",
+        }
+
     async def test_wait_for_command_polls_until_finished(
         self, client: LidarrClient, lidarr: respx.MockRouter
     ) -> None:

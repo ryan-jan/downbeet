@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { applyFields, candidateKey } from './confirm'
 import { formatLength, lengthsDiffer, shortFolder, titleChange } from './compare'
 import { parseReleaseId } from './ids'
 
@@ -40,5 +41,40 @@ describe('lengths and folders', () => {
     expect(formatLength(306.2)).toBe('5:06')
     expect(formatLength(null)).toBe('–')
     expect(shortFolder('/music/Portishead/Dummy/')).toBe('Portishead / Dummy')
+  })
+})
+
+describe('applyFields', () => {
+  const discogs = { source: 'Discogs' }
+  const album = { lidarr_album_id: 7 }
+  const mbid = 'e9a123bd-711f-4e19-a06f-5aff5330daa8'
+
+  it('needs nothing for a MusicBrainz release', () => {
+    expect(applyFields({ source: 'MusicBrainz' }, undefined)).toEqual({})
+  })
+
+  it('refuses another source until confirmed', () => {
+    expect(applyFields(discogs, undefined, album)).toBeUndefined()
+  })
+
+  it('sends the confirmed MusicBrainz release', () => {
+    expect(applyFields(discogs, { kind: 'musicbrainz', releaseId: mbid })).toEqual({
+      musicbrainz_release_id: mbid,
+    })
+  })
+
+  it('bridges to a Lidarr release only when there is a Lidarr album', () => {
+    const none = { kind: 'none', lidarrReleaseId: mbid } as const
+    expect(applyFields(discogs, none, album)).toEqual({
+      no_musicbrainz_release: true,
+      lidarr_album_id: 7,
+      lidarr_release_id: mbid,
+    })
+    expect(applyFields(discogs, none, null)).toEqual({ no_musicbrainz_release: true })
+    expect(applyFields(discogs, { kind: 'none' }, album)).toEqual({ no_musicbrainz_release: true })
+  })
+
+  it('keys candidates by source and ID', () => {
+    expect(candidateKey({ source: 'Discogs', album_id: '3064618' })).toBe('Discogs:3064618')
   })
 })

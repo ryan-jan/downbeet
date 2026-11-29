@@ -41,6 +41,7 @@ class Album(LidarrModel):
     monitored: bool = False
     releases: list[AlbumRelease] = Field(default_factory=list)
     statistics: AlbumStatistics | None = None
+    artist: Artist | None = None
 
     @property
     def selected_release(self) -> AlbumRelease | None:

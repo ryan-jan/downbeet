@@ -24,6 +24,13 @@ class PathMapper:
                 return local.joinpath(*path.relative_to(lidarr).parts)
         return Path(lidarr_path)
 
+    def visible_to_lidarr(self, local_path: Path | str) -> bool:
+        """Whether Lidarr can see one of Downbeet's paths. Without mappings, both see the same."""
+        if not self._mappings:
+            return True
+        path = Path(local_path)
+        return any(path.is_relative_to(local) for _, local in self._mappings)
+
     def to_lidarr(self, local_path: Path | str) -> str:
         """Lidarr's path for one of Downbeet's paths."""
         path = Path(local_path)
