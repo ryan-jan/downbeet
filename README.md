@@ -20,8 +20,12 @@ Its interactive import is a terminal session, though, and that gets tiring acros
 
 Lidarr is good at finding, downloading and organising music, but it only knows MusicBrainz. A file
 that beets tagged from Discogs carries a Discogs release number where Lidarr expects a MusicBrainz
-ID. Lidarr can't place it, scores the match down and leaves the album unmatched. Running both tools
-means fixing those albums by hand, one at a time.
+ID. Lidarr can't find the release from that tag, so it falls back to comparing names and track
+lengths against every release of the album, and it penalises the mismatched ID. A clean, complete
+album usually still matches, but onto whichever release Lidarr prefers rather than the pressing you
+chose. An album with any other difference, such as a changed title, a bonus track or a different
+year, can tip over the match threshold and be left unmatched. Running both tools means fixing those
+albums by hand, one at a time.
 
 Downbeet keeps beets as the tagger and gives it a proper interface. With Lidarr, it also records
 every tagging choice you make and hands Lidarr the IDs it needs to match those files.
@@ -86,7 +90,8 @@ both places it uses a file's release ID.
 
 So a release can carry its MusicBrainz ID as its `Id` and the Discogs number you chose in
 `OldIds`, and files tagged either way will match it. Lidarr needs no fork or plugin, only its
-existing metadata source setting.
+existing metadata source setting. A [spike against Lidarr 3.1.6](docs/spikes/oldids.md) confirmed
+this, including for files retagged after Lidarr had already matched them.
 
 Downbeet doesn't need a database linking MusicBrainz to Discogs, or heuristics to guess which
 releases are the same. You make that link each time you tag an album. That's also why it works
@@ -110,17 +115,22 @@ receiver and backfill job are the Lidarr bridge, and they're optional.
 
 Lidarr's metadata client
 ([`SkyHookProxy.cs`](https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs))
-calls six routes. The proxy passes all of them through and changes only artist and album
-responses.
+calls six routes. The proxy passes all of them through and changes only album responses and the
+two change feeds.
 
 | Route | Proxy behaviour |
 |---|---|
-| `GET artist/{id}` | Pass through, add recorded IDs to each release's `OldIds` |
+| `GET artist/{id}` | Pass through. Its albums carry no releases, so there's nothing to add. |
 | `GET album/{id}` | Pass through, add recorded IDs to each release's `OldIds` |
 | `GET search?type=artist\|album\|all` | Pass through |
 | `GET search/fingerprint` | Pass through |
 | `GET recent/artist` | Pass through, plus artists with newly recorded IDs |
-| `GET recent/album` | Pass through |
+| `GET recent/album` | Pass through, plus albums with newly recorded IDs |
+
+Lidarr's scheduled refresh only refreshes artists listed in `recent/artist`, and within those, only
+albums listed in `recent/album`, so both feeds need the additions. Lidarr replaces a release's old
+IDs on every refresh, so the proxy adds them to every album response, not just the first. Upstream
+redirects for merged IDs (308) must keep Lidarr on the proxy.
 
 The response schema is in Lidarr's
 [`SkyHook/Resource`](https://github.com/Lidarr/Lidarr/tree/develop/src/NzbDrone.Core/MetadataSource/SkyHook/Resource)
@@ -129,8 +139,11 @@ directory, and the server Lidarr normally talks to is
 
 ## Design rules
 
-- **One source ID maps to exactly one release.** Lidarr's lookup by old ID expects a single match
-  and fails if two releases share one. The ID store enforces this.
+- **One source ID maps to exactly one release.** Lidarr's lookup by old ID expects a single match.
+  If two releases share one, it throws and aborts the whole import task, not just that album. The
+  ID store enforces this, and the proxy refuses to add an ID to more than one release.
+- **Talk to Lidarr through its API only.** Never read or write Lidarr's database. Lidarr keeps it in
+  SQLite's WAL mode, and an outside reader can lose Lidarr's writes.
 - **Lidarr owns paths when the bridge is on.** beets runs with `move` and `copy` off and only writes
   tags. Lidarr's own tag writing stays off, so the two never fight over files.
 - **The proxy only adds IDs.** It never removes or rewrites anything from Lidarr's metadata server,
@@ -147,15 +160,14 @@ directory, and the server Lidarr normally talks to is
 | 3. Source-only releases | Turn a beets candidate that MusicBrainz doesn't have into an extra release of the right Lidarr album, so a pressing that only Discogs knows about becomes selectable in Lidarr. |
 
 Phase 1 is useful on its own for a library that beets has already tagged. Once the backfill has run,
-Lidarr matches every album whose tags carry a Discogs or other non-MusicBrainz ID.
+Lidarr matches every album whose tags carry a Discogs or other non-MusicBrainz ID to the release
+you recorded, including albums whose names or track lists differ too much to match on their own.
 
 ## Open questions
 
 - **Driving beets.** beets' import flow is built around its terminal UI. Calling the autotagger and
   applying metadata directly is straightforward. Running the import plugins (fetchart, embedart,
   lastgenre and others) without an import session needs a closer look.
-- **Retagged files in Lidarr.** How Lidarr treats an already-matched file whose release ID tag
-  changes needs testing, both with and without the recorded `OldIds`.
 - **Stack.** The backend will be Python, because beets is. The frontend is still open.
 - **Authentication.** Downbeet will usually sit behind a reverse proxy on a home network, but it
   should still have some form of login.
