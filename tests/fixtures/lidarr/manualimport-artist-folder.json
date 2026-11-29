@@ -1,0 +1,2701 @@
+[
+  {
+    "id": 1951173654,
+    "path": "/music/Portishead/stray.flac",
+    "name": "stray",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": null,
+    "albumReleaseId": 0,
+    "tracks": [],
+    "rejections": [
+      {
+        "reason": "Couldn't find similar album for [/music/Portishead]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": null,
+      "albumMBId": null,
+      "albumTitle": null,
+      "artistTitle": null,
+      "title": "stray"
+    }
+  },
+  {
+    "id": 1097842363,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/08 - Roads.flac",
+    "name": "08 - Roads",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 295,
+        "albumId": 2,
+        "title": "Roads",
+        "trackNumber": "8",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Roads"
+    }
+  },
+  {
+    "id": 1815570488,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/01 - Mysterons.flac",
+    "name": "01 - Mysterons",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 288,
+        "albumId": 2,
+        "title": "Mysterons",
+        "trackNumber": "1",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Mysterons"
+    }
+  },
+  {
+    "id": 775729129,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/11 - Glory Box.flac",
+    "name": "11 - Glory Box",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 298,
+        "albumId": 2,
+        "title": "Glory Box",
+        "trackNumber": "11",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Glory Box"
+    }
+  },
+  {
+    "id": 1345863352,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/04 - It Could Be Sweet.flac",
+    "name": "04 - It Could Be Sweet",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 291,
+        "albumId": 2,
+        "title": "It Could Be Sweet",
+        "trackNumber": "4",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "It Could Be Sweet"
+    }
+  },
+  {
+    "id": 1396742431,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/06 - It's a Fire.flac",
+    "name": "06 - It's a Fire",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 293,
+        "albumId": 2,
+        "title": "It\u2019s a Fire",
+        "trackNumber": "6",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "It's a Fire"
+    }
+  },
+  {
+    "id": 72220922,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/05 - Wandering Star.flac",
+    "name": "05 - Wandering Star",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 292,
+        "albumId": 2,
+        "title": "Wandering Star",
+        "trackNumber": "5",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Wandering Star"
+    }
+  },
+  {
+    "id": 1187854831,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/02 - Sour Times.flac",
+    "name": "02 - Sour Times",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 289,
+        "albumId": 2,
+        "title": "Sour Times",
+        "trackNumber": "2",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Sour Times"
+    }
+  },
+  {
+    "id": 810312539,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/07 - Numb.flac",
+    "name": "07 - Numb",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 294,
+        "albumId": 2,
+        "title": "Numb",
+        "trackNumber": "7",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Numb"
+    }
+  },
+  {
+    "id": 1163732036,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/03 - Strangers.flac",
+    "name": "03 - Strangers",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 290,
+        "albumId": 2,
+        "title": "Strangers",
+        "trackNumber": "3",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Strangers"
+    }
+  },
+  {
+    "id": 716647363,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/10 - Biscuit.flac",
+    "name": "10 - Biscuit",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 297,
+        "albumId": 2,
+        "title": "Biscuit",
+        "trackNumber": "10",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Biscuit"
+    }
+  },
+  {
+    "id": 1714717530,
+    "path": "/music/Portishead/Dummy (Japanese Edition)/09 - Pedestal.flac",
+    "name": "09 - Pedestal",
+    "artist": {
+      "id": 1,
+      "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "artistName": "Portishead"
+    },
+    "album": {
+      "id": 2,
+      "title": "Dummy",
+      "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "artistId": 1,
+      "releases": [
+        {
+          "id": 17,
+          "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 18,
+          "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 19,
+          "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 20,
+          "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Australia"
+          ]
+        },
+        {
+          "id": 21,
+          "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 22,
+          "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 12,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 23,
+          "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Poland"
+          ]
+        },
+        {
+          "id": 24,
+          "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 25,
+          "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "[Worldwide]"
+          ]
+        },
+        {
+          "id": 26,
+          "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 27,
+          "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+          "title": "Dummy",
+          "monitored": true,
+          "trackCount": 11,
+          "country": [
+            "United States"
+          ]
+        },
+        {
+          "id": 28,
+          "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Japan"
+          ]
+        },
+        {
+          "id": 29,
+          "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 30,
+          "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Canada"
+          ]
+        },
+        {
+          "id": 31,
+          "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 11,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 32,
+          "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        },
+        {
+          "id": 33,
+          "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 34,
+          "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom",
+            "Europe"
+          ]
+        },
+        {
+          "id": 35,
+          "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "United Kingdom"
+          ]
+        },
+        {
+          "id": 36,
+          "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+          "title": "Dummy",
+          "monitored": false,
+          "trackCount": 10,
+          "country": [
+            "Europe"
+          ]
+        }
+      ]
+    },
+    "albumReleaseId": 27,
+    "tracks": [
+      {
+        "id": 296,
+        "albumId": 2,
+        "title": "Pedestal",
+        "trackNumber": "9",
+        "hasFile": false
+      }
+    ],
+    "rejections": [
+      {
+        "reason": "Album match is not close enough: 79.6 % vs 80 % [album, album id]",
+        "type": "permanent"
+      }
+    ],
+    "audioTags": {
+      "releaseMBId": "3064618",
+      "albumMBId": "5542",
+      "albumTitle": "Dummy (Japanese Edition)",
+      "artistTitle": "Portishead",
+      "title": "Pedestal"
+    }
+  }
+]

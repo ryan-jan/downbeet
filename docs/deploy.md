@@ -143,6 +143,25 @@ one. With Lidarr's log level at Debug (Settings > General > Logging), Lidarr's l
 Without Downbeet, the same files import onto whichever release Lidarr prefers, or not at all if
 anything else about them differs.
 
+## 5. Albums Lidarr hasn't matched
+
+The backfill only covers albums Lidarr has matched. For the files it couldn't place, Downbeet asks
+Lidarr what it would import from each folder. Where Lidarr picks an album and release but turns it
+down only on the album score, partly because of the album ID, Downbeet proposes the files' tag value
+as a mapping for that release. Nothing is recorded or imported until you accept a proposal.
+
+```sh
+docker compose exec downbeet downbeet propose
+docker compose exec downbeet downbeet proposals list
+docker compose exec downbeet downbeet proposals accept 3 7    # or --all
+docker compose exec downbeet downbeet proposals reject 5      # never proposed again
+```
+
+Check each proposal's album and release before accepting it. A proposal is Lidarr's best guess at
+the release, which may be a different pressing of the same album from the one you tagged. Accepting
+records the mapping and asks Lidarr to refresh the artist. Lidarr then rescans its unmatched files
+and imports the album, as long as its "Rescan Artist Folder after Refresh" setting isn't Never.
+
 ## Rolling back
 
 Clear Lidarr's metadata source.

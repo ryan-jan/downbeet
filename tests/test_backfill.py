@@ -13,7 +13,8 @@ from fastapi.testclient import TestClient
 
 from downbeet import cli
 from downbeet.app import create_app
-from downbeet.backfill import Backfill, BackfillReport, BackfillRunner, Outcome, State
+from downbeet.backfill import Backfill, BackfillReport, Outcome, backfill_runner
+from downbeet.jobs import State
 from downbeet.lidarr import (
     Album,
     AlbumRelease,
@@ -407,7 +408,7 @@ class TestFailure:
 class TestRunner:
     async def test_only_one_runs_at_a_time(self, backfill: Backfill, lidarr: FakeLidarr) -> None:
         lidarr.add_album(PORTISHEAD, "Portishead", "Dummy", tags=["3064618"])
-        runner = BackfillRunner(backfill)
+        runner = backfill_runner(backfill)
 
         runner.start(dry_run=True)
         with pytest.raises(RuntimeError, match="already running"):
@@ -429,7 +430,7 @@ class TestRunner:
             return await original(album_id)
 
         lidarr.track_files = stalled  # type: ignore[method-assign]
-        runner = BackfillRunner(backfill)
+        runner = backfill_runner(backfill)
 
         runner.start(dry_run=True)
         await asyncio.sleep(0)
@@ -444,7 +445,7 @@ class TestEndpointsAndCli:
     def api(self, tmp_path: Path, lidarr: FakeLidarr, library: Path) -> Iterator[TestClient]:
         app = create_app(Settings(data_dir=tmp_path / "data"))
         with TestClient(app) as client:
-            app.state.backfill = BackfillRunner(
+            app.state.backfill = backfill_runner(
                 Backfill(lidarr, app.state.mappings, PathMapper({LIDARR_ROOT: str(library)}), None)
             )
             yield client

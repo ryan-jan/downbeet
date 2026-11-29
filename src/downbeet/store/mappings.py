@@ -91,7 +91,7 @@ class InvalidMapping(MappingError):
     pass
 
 
-def _now() -> str:
+def utc_timestamp() -> str:
     # Fixed-width UTC timestamps sort correctly as text.
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
@@ -165,7 +165,7 @@ class MappingRepository:
         Adding the same pair again changes nothing. Adding a source ID against a different release
         raises MappingConflict unless `replace` is set.
         """
-        now = _now()
+        now = utc_timestamp()
         with self._db.write() as conn:
             self._check_not_a_release_id(conn, new)
             row = conn.execute(
@@ -229,7 +229,7 @@ class MappingRepository:
                 raise MappingNotFound(source_id)
             existing = _row(row)
             conn.execute("DELETE FROM release_mappings WHERE id = ?", (row["id"],))
-            self._log_change(conn, existing.artist_id, existing.album_id, _now())
+            self._log_change(conn, existing.artist_id, existing.album_id, utc_timestamp())
         return existing
 
     def artists_changed_since(self, since: datetime) -> list[str]:

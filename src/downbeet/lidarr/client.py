@@ -13,6 +13,7 @@ from downbeet.lidarr.models import (
     Album,
     Artist,
     Command,
+    ManualImportItem,
     MetadataProviderConfig,
     Track,
     TrackFile,
@@ -137,6 +138,16 @@ class LidarrClient:
         if not params:
             raise ValueError("pass album_id or album_release_id")
         return self._many(Track, await self._request("GET", "/track", params=params))
+
+    async def manual_import(self, folder: str) -> list[ManualImportItem]:
+        """What Lidarr would do with the files under `folder`, without importing anything.
+
+        Lidarr scans the folder recursively and leaves out files it has already matched.
+        """
+        data = await self._request(
+            "GET", "/manualimport", params={"folder": folder, "filterExistingFiles": "true"}
+        )
+        return self._many(ManualImportItem, data)
 
     # Commands
 

@@ -10,10 +10,8 @@ matters here. beets keeps `discogs_albumid` in its own database, not in files.
 """
 
 import asyncio
-import contextlib
 import uuid
 from collections.abc import Iterable
-from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Protocol
@@ -22,7 +20,8 @@ import mediafile
 import structlog
 from pydantic import BaseModel, Field, ValidationError
 
-from downbeet.lidarr import Album, Artist, LidarrError, PathMapper, Track, TrackFile
+from downbeet.jobs import JobReport, JobRunner, run_reporting
+from downbeet.lidarr import Album, Artist, PathMapper, Track, TrackFile
 from downbeet.store import (
     InvalidMapping,
     MappingConflict,
@@ -66,24 +65,13 @@ class AlbumResult(BaseModel):
     reason: str | None = None
 
 
-class State(StrEnum):
-    IDLE = "idle"
-    RUNNING = "running"
-    COMPLETED = "completed"
-    FAILED = "failed"
-
-
-class BackfillReport(BaseModel):
-    state: State = State.IDLE
+class BackfillReport(JobReport):
     dry_run: bool = False
-    started_at: datetime | None = None
-    finished_at: datetime | None = None
     albums_total: int = 0
     albums_seen: int = 0
     counts: dict[Outcome, int] = Field(default_factory=lambda: dict.fromkeys(Outcome, 0))
     # Albums whose files already carry their release's own ID are only counted, not listed.
     results: list[AlbumResult] = Field(default_factory=list)
-    error: str | None = None
 
     def record(self, result: AlbumResult) -> None:
         self.albums_seen += 1
@@ -122,10 +110,9 @@ class Backfill:
 
     async def run(self, report: BackfillReport) -> None:
         """Work through every album with files, updating `report` as it goes."""
-        report.state = State.RUNNING
-        report.started_at = datetime.now(UTC)
         gained: set[str] = set()
-        try:
+
+        async def body() -> None:
             work: list[tuple[Artist, Album]] = []
             for artist in await self._lidarr.artists():
                 for album in await self._lidarr.albums(artist.id):
@@ -133,7 +120,6 @@ class Backfill:
                         work.append((artist, album))
             report.albums_total = len(work)
             log.info("backfill started", albums=len(work), dry_run=report.dry_run)
-
             for artist, album in work:
                 result = await self._album(artist, album, report.dry_run)
                 report.record(result)
@@ -141,21 +127,10 @@ class Backfill:
                     gained.add(artist.foreign_artist_id)
                 if result.outcome in (Outcome.ADDED, Outcome.CONFLICT, Outcome.WOULD_ADD):
                     log.info("backfill", **result.model_dump(exclude_none=True))
-            report.state = State.COMPLETED
-        except LidarrError as exc:
-            report.state = State.FAILED
-            report.error = str(exc)
-            log.warning("backfill failed", error=str(exc))
-        except Exception as exc:
-            # A bug must end the run as failed. Left running, clients would poll forever.
-            report.state = State.FAILED
-            report.error = f"unexpected error: {type(exc).__name__}: {exc}"
-            log.exception("backfill failed unexpectedly")
+
+        try:
+            await run_reporting(report, "backfill", body)
         finally:
-            if report.state is State.RUNNING:  # cancelled on shutdown
-                report.state = State.FAILED
-                report.error = "stopped before it finished"
-            report.finished_at = datetime.now(UTC)
             # Refresh whatever gained mappings, even if the run stopped part way.
             if gained and self._refresh is not None:
                 self._refresh.request(gained)
@@ -259,32 +234,5 @@ class Backfill:
         return (Outcome.ADDED if changed else Outcome.ALREADY_RECORDED), None
 
 
-class BackfillRunner:
-    """Runs at most one backfill at a time in the background and keeps the last report."""
-
-    def __init__(self, backfill: Backfill):
-        self._backfill = backfill
-        self.report = BackfillReport()
-        self._task: asyncio.Task[None] | None = None
-
-    @property
-    def running(self) -> bool:
-        return self._task is not None and not self._task.done()
-
-    def start(self, *, dry_run: bool) -> BackfillReport:
-        if self.running:
-            raise RuntimeError("a backfill is already running")
-        self.report = BackfillReport(dry_run=dry_run, state=State.RUNNING)
-        self._task = asyncio.get_running_loop().create_task(self._backfill.run(self.report))
-        return self.report
-
-    async def wait(self) -> BackfillReport:
-        if self._task is not None:
-            await self._task
-        return self.report
-
-    async def stop(self) -> None:
-        if self._task is not None and not self._task.done():
-            self._task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await self._task
+def backfill_runner(backfill: Backfill) -> "JobRunner[BackfillReport]":
+    return JobRunner(backfill, BackfillReport)

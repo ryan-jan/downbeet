@@ -6,13 +6,14 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from starlette.status import HTTP_202_ACCEPTED, HTTP_409_CONFLICT, HTTP_503_SERVICE_UNAVAILABLE
 
-from downbeet.backfill import BackfillReport, BackfillRunner
+from downbeet.backfill import BackfillReport
+from downbeet.jobs import JobRunner
 
 router = APIRouter(prefix="/api/backfill", tags=["backfill"])
 
 
-def _runner(request: Request) -> BackfillRunner:
-    runner: BackfillRunner | None = request.app.state.backfill
+def _runner(request: Request) -> JobRunner[BackfillReport]:
+    runner: JobRunner[BackfillReport] | None = request.app.state.backfill
     if runner is None:
         raise HTTPException(
             HTTP_503_SERVICE_UNAVAILABLE,

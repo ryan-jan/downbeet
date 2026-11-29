@@ -8,9 +8,8 @@ Downbeet works on its own as a front end for beets. It can also sit beside
 [Lidarr](https://lidarr.audio) and teach it about the releases you chose, so the two stop
 disagreeing about your library.
 
-> **Status:** the Lidarr bridge works. [`docs/deploy.md`](docs/deploy.md) sets it up beside Lidarr
-> and explains how to turn it off again. Proposals for unmatched albums (#10) finish phase 1, and the
-> tagging UI is phase 2 and not started.
+> **Status:** phase 1, the Lidarr bridge, is done. [`docs/deploy.md`](docs/deploy.md) sets it up
+> beside Lidarr and explains how to turn it off again. The tagging UI is phase 2 and not started.
 > [`CLAUDE.md`](CLAUDE.md) explains how to run, test and lint the code.
 
 ## Why
@@ -186,6 +185,12 @@ files agree on a value other than the release Lidarr matched, it records the pai
 files and never overwrites an existing mapping, and `--dry-run` only reports. beets writes the chosen
 release's ID into `MUSICBRAINZ_ALBUMID` whatever the source, which is also the tag Lidarr reads, so
 that's the only tag that matters.
+
+For albums Lidarr hasn't matched at all, `downbeet propose` asks Lidarr what it would import from
+each folder of unmatched files. Where Lidarr picks an album but rejects it only on the album score,
+with the album ID among the reasons, the files' tag value against Lidarr's chosen release becomes a
+proposal. Proposals wait in a review list until accepted with `downbeet proposals accept`, and
+nothing is ever imported by Downbeet. Lidarr's own rescan after the refresh does the matching.
 
 Phase 1 is useful on its own for a library that beets has already tagged. Once the backfill has run,
 Lidarr matches every album whose tags carry a Discogs or other non-MusicBrainz ID to the release

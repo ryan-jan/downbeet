@@ -37,6 +37,29 @@ MIGRATIONS: tuple[str, ...] = (
     );
     CREATE INDEX mapping_changes_changed_at ON mapping_changes (changed_at);
     """,
+    """
+    -- Mappings suggested from Lidarr's manual import proposals, waiting for someone to accept them.
+    CREATE TABLE proposals (
+        id           INTEGER PRIMARY KEY,
+        source_id    TEXT NOT NULL COLLATE NOCASE,
+        source       TEXT NOT NULL,
+        release_id   TEXT NOT NULL,
+        album_id     TEXT NOT NULL,
+        artist_id    TEXT NOT NULL,
+        artist_name  TEXT NOT NULL,
+        album_title  TEXT NOT NULL,
+        folder       TEXT NOT NULL,
+        file_count   INTEGER NOT NULL,
+        score        REAL,
+        reasons      TEXT NOT NULL,
+        status       TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'rejected')),
+        created_at   TEXT NOT NULL,
+        decided_at   TEXT,
+        -- A decision sticks: a rejected pair is never proposed again.
+        UNIQUE (source_id, release_id)
+    );
+    CREATE INDEX proposals_status ON proposals (status);
+    """,
 )
 
 

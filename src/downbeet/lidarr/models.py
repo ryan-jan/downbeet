@@ -83,3 +83,29 @@ class Command(LidarrModel):
 class MetadataProviderConfig(LidarrModel):
     id: int
     metadata_source: str = ""
+
+
+class Rejection(LidarrModel):
+    reason: str
+    type: str = ""
+
+
+class AudioTags(LidarrModel):
+    """What Lidarr read from a file's tags. `release_mb_id` is the MusicBrainz album ID tag."""
+
+    release_mb_id: str | None = Field(default=None, alias="releaseMBId")
+    album_mb_id: str | None = Field(default=None, alias="albumMBId")
+    album_title: str | None = None
+    artist_title: str | None = None
+
+
+class ManualImportItem(LidarrModel):
+    """Lidarr's proposal for one file: the album, release and track it would pick, and why not."""
+
+    path: str
+    artist: Artist | None = None
+    album: Album | None = None
+    album_release_id: int = 0
+    tracks: list[Track] = Field(default_factory=list)
+    rejections: list[Rejection] = Field(default_factory=list)
+    audio_tags: AudioTags | None = None

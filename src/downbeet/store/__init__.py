@@ -11,6 +11,14 @@ from downbeet.store.mappings import (
     NewMapping,
     Origin,
 )
+from downbeet.store.proposals import (
+    NewProposal,
+    Proposal,
+    ProposalDecided,
+    ProposalNotFound,
+    ProposalRepository,
+    ProposalStatus,
+)
 
 __all__ = [
     "Database",
@@ -21,5 +29,11 @@ __all__ = [
     "MappingNotFound",
     "MappingRepository",
     "NewMapping",
+    "NewProposal",
     "Origin",
+    "Proposal",
+    "ProposalDecided",
+    "ProposalNotFound",
+    "ProposalRepository",
+    "ProposalStatus",
 ]

@@ -199,16 +199,7 @@ def backfill(url: str, dry_run: bool, as_json: bool, poll: float) -> None:
         else:
             _checked(response)
 
-        last = None
-        while True:
-            report = _checked(api.get("/api/backfill"))
-            progress = (report["albums_seen"], report["albums_total"])
-            if progress != last:
-                click.echo(f"{progress[0]}/{progress[1]} albums", err=True)
-                last = progress
-            if report["state"] != "running":
-                break
-            time.sleep(poll)
+        report = _follow(api, "/api/backfill", poll, "albums_total", "albums_seen")
 
     if as_json:
         click.echo(json.dumps(report, indent=2))
@@ -226,3 +217,124 @@ def backfill(url: str, dry_run: bool, as_json: bool, poll: float) -> None:
         click.echo(f"{summary}. {counts}" if counts else summary)
     if report["state"] == "failed":
         raise click.ClickException(report.get("error") or "backfill failed")
+
+
+def _follow(api: httpx.Client, path: str, poll: float, total: str, seen: str) -> Any:
+    """Poll a job's report until it stops running, printing progress to stderr."""
+    last = None
+    while True:
+        report = _checked(api.get(path))
+        progress = (report[seen], report[total])
+        if progress != last:
+            click.echo(f"{progress[0]}/{progress[1]}", err=True)
+            last = progress
+        if report["state"] != "running":
+            return report
+        time.sleep(poll)
+
+
+@main.command()
+@click.option("--json", "as_json", is_flag=True, help="Print the final report as JSON.")
+@click.option("--poll", default=1.0, show_default=True, help="Seconds between progress checks.")
+@_url_option
+def propose(url: str, as_json: bool, poll: float) -> None:
+    """Suggest mappings for albums Lidarr hasn't matched, for review.
+
+    Asks Lidarr what it would import from each folder of unmapped files. Nothing is recorded or
+    imported. Review the results with `downbeet proposals list`.
+    """
+    with _api(url) as api:
+        response = api.post("/api/proposals/scan")
+        if response.status_code == HTTP_409_CONFLICT:
+            click.echo("A scan is already running. Following it.", err=True)
+        else:
+            _checked(response)
+        report = _follow(api, "/api/proposals/scan", poll, "folders_total", "folders_seen")
+
+    if as_json:
+        click.echo(json.dumps(report, indent=2))
+    else:
+        for r in report["results"]:
+            line = f"{r['outcome']}\t{r['folder']}"
+            if r.get("proposal_id"):
+                line += f"\t#{r['proposal_id']} {r['source_id']} -> {r['album']}"
+            if r.get("reason"):
+                line += f"\t{r['reason']}"
+            click.echo(line)
+        counts = ", ".join(f"{name} {n}" for name, n in report["counts"].items() if n)
+        summary = f"scan {report['state']}: {report['folders_seen']} folders"
+        click.echo(f"{summary}. {counts}" if counts else summary)
+    if report["state"] == "failed":
+        raise click.ClickException(report.get("error") or "scan failed")
+
+
+@main.group()
+def proposals() -> None:
+    """Review the mappings `downbeet propose` suggested."""
+
+
+def _print_proposals(found: list[dict[str, Any]], as_json: bool) -> None:
+    if as_json:
+        click.echo(json.dumps(found, indent=2))
+        return
+    for p in found:
+        score = f"{p['score']}%" if p["score"] is not None else "?"
+        click.echo(
+            f"#{p['id']}\t{p['status']}\t{p['source_id']} -> release {p['release_id']}\t"
+            f"{p['artist_name']} - {p['album_title']}\t{p['file_count']} files, {score} "
+            f"[{p['reasons']}]\t{p['folder']}"
+        )
+
+
+@proposals.command("list")
+@click.option(
+    "--status",
+    type=click.Choice(["pending", "accepted", "rejected", "all"]),
+    default="pending",
+    show_default=True,
+)
+@click.option("--json", "as_json", is_flag=True, help="Print JSON.")
+@_url_option
+def list_proposals(url: str, status: str, as_json: bool) -> None:
+    """List proposals."""
+    with _api(url) as api:
+        _print_proposals(_checked(api.get("/api/proposals", params={"status": status})), as_json)
+
+
+def _decide_many(url: str, ids: tuple[int, ...], all_: bool, verb: str) -> None:
+    if bool(ids) == all_:
+        raise click.UsageError("give proposal IDs or --all, not both or neither")
+    with _api(url) as api:
+        decisions = _checked(
+            api.post(f"/api/proposals/{verb}", json={"ids": list(ids), "all": all_})
+        )
+    failed = False
+    for d in decisions:
+        if d["ok"]:
+            p = d["proposal"]
+            click.echo(f"#{d['id']} {p['status']}: {p['source_id']} -> release {p['release_id']}")
+        else:
+            failed = True
+            click.echo(f"#{d['id']} not changed: {d['detail']}", err=True)
+    if not decisions:
+        click.echo("no pending proposals", err=True)
+    if failed:
+        raise SystemExit(1)
+
+
+@proposals.command("accept")
+@click.argument("ids", nargs=-1, type=int)
+@click.option("--all", "all_", is_flag=True, help="Accept every pending proposal.")
+@_url_option
+def accept_proposals(url: str, ids: tuple[int, ...], all_: bool) -> None:
+    """Accept proposals, recording their mappings and refreshing their artists in Lidarr."""
+    _decide_many(url, ids, all_, "accept")
+
+
+@proposals.command("reject")
+@click.argument("ids", nargs=-1, type=int)
+@click.option("--all", "all_", is_flag=True, help="Reject every pending proposal.")
+@_url_option
+def reject_proposals(url: str, ids: tuple[int, ...], all_: bool) -> None:
+    """Reject proposals. A rejected proposal is never suggested again."""
+    _decide_many(url, ids, all_, "reject")
