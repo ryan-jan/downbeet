@@ -211,9 +211,11 @@ you recorded, including albums whose names or track lists differ too much to mat
 
 ## Open questions
 
-- **Driving beets.** The plan is to get candidates by calling beets' autotagger directly, and to
-  apply a choice through beets' own `ImportSession`, run for one folder with the chosen release as
-  its only search ID, so plugins behave exactly as in `beet import`. The #11 spike tests it.
+- **Driving beets.** Decided in
+  [ADR 0001](docs/decisions/0001-drive-beets-as-a-tagger-from-a-supervised-worker-process.md).
+  Candidates come from beets' autotagger directly. A choice is applied through beets' own
+  `ImportSession`, run for one folder with the chosen release as its only search ID, so plugins
+  behave exactly as in `beet import`. All of it runs in a supervised worker process.
 - **Stack.** The backend is Python with FastAPI, because beets is Python. The frontend is likely
   React with shadcn/ui, decided in #14, so the tagging service is a JSON API with Server-Sent
   Events for progress.
