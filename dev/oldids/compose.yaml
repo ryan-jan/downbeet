@@ -1,0 +1,27 @@
+# Throwaway environment for the OldIds spike (issue #3). See docs/spikes/oldids.md.
+name: downbeet-oldids-spike
+
+services:
+  lidarr:
+    # Pinned to the version whose source the spike was checked against.
+    image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls50
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+    volumes:
+      - ./data/lidarr:/config
+      - ./data/music:/music
+      - ./data/incoming:/incoming
+    ports:
+      - "127.0.0.1:18686:8686"
+
+  proxy:
+    image: python:3.13-alpine
+    command: ["python", "-u", "/spike/proxy.py"]
+    environment:
+      INJECT_FILE: /spike/data/inject.json
+    volumes:
+      - ./:/spike:ro
+    ports:
+      - "127.0.0.1:18080:8080"

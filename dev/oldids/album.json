@@ -1,0 +1,29 @@
+{
+  "artist": "Portishead",
+  "title": "Dummy",
+  "date": "1994",
+  "musicbrainz": {
+    "artist_id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+    "release_group_id": "48140466-cff6-3222-bd55-63c27e43190d",
+    "release_id": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+    "second_release_id": "00163fb1-5ab7-4fec-b0dd-a915e2722340"
+  },
+  "discogs": {
+    "artist_id": "2774",
+    "master_id": "5542",
+    "release_id": "3064618"
+  },
+  "tracks": [
+    ["Mysterons", 306200],
+    ["Sour Times", 254040],
+    ["Strangers", 238000],
+    ["It Could Be Sweet", 259959],
+    ["Wandering Star", 296440],
+    ["It's a Fire", 227733],
+    ["Numb", 237960],
+    ["Roads", 309573],
+    ["Pedestal", 221000],
+    ["Biscuit", 304093],
+    ["Glory Box", 306266]
+  ]
+}
