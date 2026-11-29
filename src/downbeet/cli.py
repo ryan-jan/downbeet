@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any, Protocol, TypeVar, cast
 from urllib.parse import quote
 
 import click
@@ -78,21 +78,39 @@ def _url_option(func: F) -> F:
     )(func)
 
 
+class ApiResponse(Protocol):
+    status_code: int
+    text: str
+
+    @property
+    def is_error(self) -> bool: ...
+    def json(self) -> Any: ...
+
+
+class ApiClient(Protocol):
+    """What the commands need from an HTTP client. Tests pass FastAPI's TestClient instead."""
+
+    def get(self, url: str, **kwargs: Any) -> ApiResponse: ...
+    def post(self, url: str, **kwargs: Any) -> ApiResponse: ...
+    def delete(self, url: str, **kwargs: Any) -> ApiResponse: ...
+
+
 @contextmanager
-def _api(url: str) -> Iterator[httpx.Client]:
-    """A client for the admin API. Tests put their own in the context object instead."""
+def _api(url: str) -> Iterator[ApiClient]:
+    """A client for the admin API, or the one a test put in the context object."""
     ctx = click.get_current_context()
-    if isinstance(ctx.obj, httpx.Client):
+    if ctx.obj is not None:
         yield ctx.obj
         return
     with httpx.Client(base_url=url, timeout=30) as client:
         try:
-            yield client
+            # httpx's keyword-only parameters don't match the protocol's **kwargs for mypy.
+            yield cast(ApiClient, client)
         except httpx.TransportError as exc:
             raise click.ClickException(f"can't reach Downbeet at {url}: {exc}") from exc
 
 
-def _fail(response: httpx.Response) -> None:
+def _fail(response: ApiResponse) -> None:
     """Print the server's reason for refusing a request and exit."""
     try:
         detail = response.json().get("detail", response.text)
@@ -107,7 +125,7 @@ def _fail(response: httpx.Response) -> None:
     raise SystemExit(2 if response.status_code == HTTP_422_UNPROCESSABLE_CONTENT else 1)
 
 
-def _checked(response: httpx.Response) -> Any:
+def _checked(response: ApiResponse) -> Any:
     if response.is_error:
         _fail(response)
     return response.json()
@@ -219,7 +237,7 @@ def backfill(url: str, dry_run: bool, as_json: bool, poll: float) -> None:
         raise click.ClickException(report.get("error") or "backfill failed")
 
 
-def _follow(api: httpx.Client, path: str, poll: float, total: str, seen: str) -> Any:
+def _follow(api: ApiClient, path: str, poll: float, total: str, seen: str) -> Any:
     """Poll a job's report until it stops running, printing progress to stderr."""
     last = None
     while True:

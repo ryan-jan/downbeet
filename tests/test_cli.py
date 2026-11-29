@@ -3,7 +3,6 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 from click.testing import CliRunner, Result
 from fastapi.testclient import TestClient
@@ -61,7 +60,7 @@ class TestMappingsCommand:
             yield client
 
     @staticmethod
-    def run(api: httpx.Client, *argv: str) -> Result:
+    def run(api: TestClient, *argv: str) -> Result:
         return CliRunner().invoke(cli.main, ["mappings", *argv], obj=api)
 
     def test_add_list_show_delete(self, api: TestClient) -> None:

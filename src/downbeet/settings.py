@@ -75,6 +75,23 @@ class Settings(BaseSettings):
         description="How long to collect mapping changes before asking Lidarr to refresh the "
         "artists they belong to.",
     )
+    beets_config_dir: Path | None = Field(
+        default=None,
+        description="The folder holding your beets config.yaml, as BEETSDIR would. Unset turns "
+        "tagging off.",
+    )
+    tagging_roots: list[Path] = Field(
+        default_factory=list,
+        description="Folders Downbeet may tag. Defaults to the local side of the path mappings.",
+    )
+    tagging_preview_time_limit: float = Field(
+        default=180.0, gt=0, description="Seconds a candidate search may take before it's stopped."
+    )
+    tagging_apply_time_limit: float = Field(
+        default=600.0,
+        gt=0,
+        description="Seconds applying a candidate may take before it's stopped.",
+    )
     path_mappings: dict[str, str] = Field(
         default_factory=dict,
         description="Lidarr's paths and the paths Downbeet sees them at, such as "
@@ -90,6 +107,12 @@ class Settings(BaseSettings):
     @property
     def database_path(self) -> Path:
         return self.data_dir / "downbeet.db"
+
+    @property
+    def effective_tagging_roots(self) -> list[Path]:
+        if self.tagging_roots:
+            return self.tagging_roots
+        return [Path(local) for local in self.path_mappings.values()]
 
     @classmethod
     def settings_customise_sources(

@@ -30,6 +30,15 @@ async def test_healthz_without_lidarr_is_ok(client: httpx.AsyncClient) -> None:
             "metadata_source": None,
             "points_at_downbeet": None,
         },
+        "tagging": {
+            "configured": False,
+            "worker": None,
+            "error": None,
+            "restarts": 0,
+            "roots": [],
+            "plugins": None,
+            "missing_plugins": [],
+        },
     }
 
 

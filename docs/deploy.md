@@ -46,14 +46,19 @@ Downbeet reads environment variables prefixed `DOWNBEET_`.
 | `DOWNBEET_REFRESH_DEBOUNCE_SECONDS` | `5` | How long to collect mapping changes before asking Lidarr to refresh the artists. |
 | `DOWNBEET_METADATA_UPSTREAM_URL` | `https://api.lidarr.audio/api/v0.4` | Lidarr's metadata server. |
 | `DOWNBEET_METADATA_INJECT` | `true` | `false` makes Downbeet a pure pass-through, for debugging. |
+| `DOWNBEET_BEETS_CONFIG_DIR` | unset | The folder holding your beets `config.yaml`. Unset turns tagging off. |
+| `DOWNBEET_TAGGING_ROOTS` | path mappings | Folders Downbeet may tag, as a JSON list, such as `["/music"]`. |
+| `DOWNBEET_TAGGING_PREVIEW_TIME_LIMIT` | `180` | Seconds a candidate search may take before it's stopped. |
+| `DOWNBEET_TAGGING_APPLY_TIME_LIMIT` | `600` | Seconds an apply may take before it's stopped. |
 | `DOWNBEET_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. Logs are JSON on stdout. |
 
 ### Users and volumes
 
 The container runs as UID and GID 1000 unless you set `user:` in Compose, or `--user`. Use the user
-that owns your music, which matters for NFS shares where root has no access. Mount the music
-read-only, because Downbeet never writes to it. The `/data` volume must be writable by that user. A
-bind mount to a directory that user owns is simplest.
+that owns your music, which matters for NFS shares where root has no access. For the Lidarr bridge
+alone, mount the music read-only, because the bridge never writes to it. Tagging writes tags in
+place, so it needs the music mounted read-write. The `/data` volume must be writable by that user.
+A bind mount to a directory that user owns is simplest.
 
 The admin API has no login yet, so publish the port on `127.0.0.1` only, as the example does.
 
@@ -161,6 +166,49 @@ Check each proposal's album and release before accepting it. A proposal is Lidar
 the release, which may be a different pressing of the same album from the one you tagged. Accepting
 records the mapping and asks Lidarr to refresh the artist. Lidarr then rescans its unmatched files
 and imports the album, as long as its "Rescan Artist Folder after Refresh" setting isn't Never.
+
+## 6. Tagging with beets
+
+Downbeet can tag albums with beets' autotagger, through its API for now and through the browser UI
+once phase 2 is finished. It uses beets as a tagger only, and never keeps a beets library.
+
+1. Put a beets `config.yaml` in a folder and mount it read-only, as the example does at
+   `/config/beets`. Your existing beets config works. Downbeet reads its sources, plugins, matching
+   weights and tokens, and ignores `library`, `directory`, `move` and `copy`.
+2. Set `DOWNBEET_BEETS_CONFIG_DIR` to that folder inside the container.
+3. Mount the music read-write, because tagging writes tags in place. Downbeet only tags folders
+   inside `DOWNBEET_TAGGING_ROOTS`, which defaults to the Downbeet side of
+   `DOWNBEET_PATH_MAPPINGS`.
+
+The image includes beets with the `discogs`, `fetchart`, `embedart` and `lastgenre` plugins, plus
+`musicbrainz`, which beets enables by default. A minimal config looks like this.
+
+```yaml
+plugins: [musicbrainz, discogs, fetchart, embedart, lastgenre]
+discogs:
+  user_token: your-discogs-token   # Discogs > Settings > Developers
+fetchart:
+  auto: yes
+embedart:
+  auto: yes
+```
+
+The Discogs plugin needs `user_token`. Without it, beets starts an interactive login that would never
+finish, so Downbeet refuses to start tagging and says why on `/healthz`. `/healthz` also warns about
+any plugin in the config that failed to load, because beets otherwise carries on without it.
+
+```sh
+curl -s localhost:8338/api/tagging/status | jq '{worker, missing_plugins}'
+```
+
+beets runs in a worker process of its own, so a slow or stuck plugin can't hold up the metadata proxy
+Lidarr depends on. A search that takes longer than `DOWNBEET_TAGGING_PREVIEW_TIME_LIMIT` (180 s), or
+an apply longer than `DOWNBEET_TAGGING_APPLY_TIME_LIMIT` (600 s), is stopped and the worker replaced.
+
+fetchart saves `cover.jpg` next to the files. Lidarr only writes its own album art when its Kodi
+metadata writer is on, which it isn't by default, and names it `folder.jpg`. With Kodi metadata on,
+though, Lidarr counts `cover.jpg` as one of its own album images. To keep art only inside the files,
+set `embedart: remove_art_file: yes`.
 
 ## Rolling back
 

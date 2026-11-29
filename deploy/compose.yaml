@@ -34,10 +34,14 @@ services:
       # Lidarr sees the library at /data/media/music, Downbeet at /music.
       DOWNBEET_PATH_MAPPINGS: '{"/data/media/music": "/music"}'
       DOWNBEET_LOG_LEVEL: ${DOWNBEET_LOG_LEVEL:-INFO}
+      # Tagging with beets. Leave this out to run the Lidarr bridge only.
+      DOWNBEET_BEETS_CONFIG_DIR: /config/beets
     volumes:
       - ./downbeet-data:/data
-      # Downbeet only reads music.
-      - ${MUSIC_DIR}:/music:ro
+      # Your beets config.yaml, read only. Downbeet never uses a beets library.
+      - ${BEETS_CONFIG_DIR:-./beets}:/config/beets:ro
+      # The bridge only reads music. Tagging writes tags in place, so it needs write access.
+      - ${MUSIC_DIR}:/music
     ports:
       # The admin API has no login yet, so keep it off other machines.
       - "127.0.0.1:8338:8338"

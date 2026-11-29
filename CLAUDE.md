@@ -80,17 +80,25 @@ src/downbeet/
   backfill.py   records mappings from the release tags of files Lidarr already matched (read only)
   proposals.py  suggests mappings for unmatched albums from Lidarr's manual import answers
   jobs.py       JobRunner and run_reporting, shared by the backfill and the proposal scan
+  tagging/      beets as a tagger (ADR 0001), optional (on when DOWNBEET_BEETS_CONFIG_DIR is set)
+    worker.py   runs in the worker process: init, preview (tag_album), apply (ImportSession.run)
+    supervisor.py spawns the worker, one call at a time, kills and replaces it on hang or crash
+    service.py  folder checks against the tagging roots, in-memory jobs, events for SSE
+    models.py   results shared by the worker and the API
   api/          Downbeet's own HTTP API (admin endpoints, unauthenticated until #15)
     health.py   /healthz. Lidarr problems are warnings with a 200, never a failed health check
     mappings.py /api/mappings, which asks for a refresh after each change
     backfill.py /api/backfill, which starts a backfill in the server and reports on it
     proposals.py /api/proposals: scan, list, accept and reject
+    tagging.py  /api/tagging: preview, apply, jobs and their SSE events, status
 tests/
   conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)
 deploy/         example compose.yaml and .env for running beside Lidarr (docs/deploy.md)
 Dockerfile      multi-stage uv build, runs `downbeet serve` as UID 1000 by default
 dev/            throwaway spike environments, excluded from ruff
+tests/beets_sample.py and tests/fixtures/beets/  sample album and recorded MusicBrainz and Discogs
+                responses. Re-record with dev/beets-tagger/record_fixtures.py
 docs/spikes/    spike write-ups
 ```
 

@@ -10,7 +10,8 @@ library manager. If you want a full web front end for a beets library, use
 [beets-flask](https://github.com/pSpitzner/beets-flask), which works well alongside Downbeet.
 
 > **Status:** phase 1, the Lidarr bridge, is done. [`docs/deploy.md`](docs/deploy.md) sets it up
-> beside Lidarr and explains how to turn it off again. The tagging UI is phase 2 and not started.
+> beside Lidarr and explains how to turn it off again. Phase 2 has started. The tagging service API
+> works, and the inbox and browser UI come next.
 > [`CLAUDE.md`](CLAUDE.md) explains how to run, test and lint the code.
 
 ## Why

@@ -11,7 +11,10 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
 from downbeet import __version__
+from downbeet.api.tagging import TaggingStatus
+from downbeet.api.tagging import status as tagging_status
 from downbeet.lidarr import LidarrClient, LidarrError
+from downbeet.tagging.supervisor import WorkerState
 
 router = APIRouter(tags=["meta"])
 
@@ -30,6 +33,7 @@ class Health(BaseModel):
     version: str
     warnings: list[str]
     lidarr: LidarrHealth
+    tagging: TaggingStatus
 
 
 def _points_at_downbeet(metadata_source: str) -> bool:
@@ -67,9 +71,18 @@ async def _check_lidarr(client: LidarrClient | None) -> tuple[LidarrHealth, list
 @router.get("/healthz")
 async def healthz(request: Request) -> Health:
     lidarr, warnings = await _check_lidarr(request.app.state.lidarr)
+    tagging = tagging_status(request)
+    if tagging.configured and tagging.worker is WorkerState.FAILED:
+        warnings.append(f"The tagging worker couldn't start: {tagging.error}")
+    if tagging.missing_plugins:
+        warnings.append(
+            "beets plugins in the config didn't load, so beets runs without them: "
+            + ", ".join(tagging.missing_plugins)
+        )
     return Health(
         status="warning" if warnings else "ok",
         version=__version__,
         warnings=warnings,
         lidarr=lidarr,
+        tagging=tagging,
     )
