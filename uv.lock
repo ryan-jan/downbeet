@@ -151,6 +151,7 @@ name = "downbeet"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "click" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "platformdirs" },
@@ -171,6 +172,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "click", specifier = ">=8.5.1" },
     { name = "fastapi", specifier = ">=0.165.0" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "platformdirs", specifier = ">=4.14.9" },

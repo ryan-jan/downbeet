@@ -44,7 +44,7 @@ related settings in a nested model once there are several of them.
 src/downbeet/
   __init__.py   package version
   app.py        create_app(), the FastAPI app factory and its routes
-  cli.py        the `downbeet` command. `mappings` is an HTTP client of /api/mappings, never the DB
+  cli.py        the `downbeet` command (click). `mappings` calls /api/mappings, never the DB
   log.py        structlog setup, which also routes uvicorn and stdlib logging to stdout
   settings.py   pydantic-settings model
   metadata/     Lidarr's metadata API under /metadata
