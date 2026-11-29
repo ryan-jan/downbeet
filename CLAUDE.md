@@ -108,7 +108,8 @@ src/downbeet/
   proposals.py  suggests mappings for unmatched albums from Lidarr's manual import answers
   jobs.py       JobRunner and run_reporting, shared by the backfill and the proposal scan
   inbox.py      fills the inbox: InboxFeed (Lidarr scan, rejected proposals, webhook), FolderWatcher
-  folders.py    check_folder against the tagging roots, shared by tagging and the inbox
+  folders.py    what an album folder is (audio in it and in disc folders such as CD1), and
+                check_folder against the tagging roots, shared by tagging and the inbox
   auth.py       who's asking: session cookie, API token or trusted proxy header. require_user
   ports.py      PortSplit, which keeps /metadata on DOWNBEET_METADATA_PORT when that's set
   library.py    library scan (Lidarr albums with files, one file read each) and queueing to the inbox

@@ -2,15 +2,15 @@
 
 import os
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import structlog
 
-from downbeet.folders import AUDIO_SUFFIXES
+from downbeet.folders import AUDIO_SUFFIXES, album_folder_of
 from downbeet.lidarr import ManualImportItem, PathMapper
 from downbeet.proposals import ALBUM_SCORE
 from downbeet.store import (
@@ -114,7 +114,7 @@ class InboxFeed:
         paths = [p for p in files if isinstance(p, str) and p]
         if not paths:
             return None
-        lidarr_folder = str(Path(paths[0]).parent)
+        lidarr_folder = str(album_folder_of(PurePosixPath(paths[0]).parent))
         artist = payload.get("artist") or {}
         album = payload.get("album") or {}
         item, _ = self._repo.upsert(
@@ -173,6 +173,8 @@ class FolderWatcher:
         now = self._clock()
         current: dict[str, tuple[int, int, float]] = {}
         for root in self.roots:
+            # Disc folders count towards the album folder above them, so CD1 and CD2 make one item.
+            albums: dict[Path, list[os.stat_result]] = defaultdict(list)
             for dirpath, _dirnames, filenames in os.walk(root):
                 audio = [f for f in filenames if Path(f).suffix.lower() in AUDIO_SUFFIXES]
                 if not audio:
@@ -181,12 +183,16 @@ class FolderWatcher:
                     stats = [(Path(dirpath) / f).stat() for f in audio]
                 except OSError:
                     continue  # changed under us, try again next poll
-                signature = (
+                album = album_folder_of(Path(dirpath))
+                if album == root or not album.is_relative_to(root):
+                    album = Path(dirpath)
+                albums[album] += stats
+            for album, stats in albums.items():
+                current[str(album.resolve())] = (
                     len(stats),
                     sum(s.st_size for s in stats),
                     max(s.st_mtime for s in stats),
                 )
-                current[str(Path(dirpath).resolve())] = signature
 
         added = []
         for folder, signature in current.items():

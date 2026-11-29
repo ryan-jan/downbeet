@@ -19,6 +19,7 @@ from typing import Any, Protocol
 import structlog
 from pydantic import BaseModel, Field, ValidationError
 
+from downbeet.folders import album_folder_of
 from downbeet.jobs import JobReport, JobRunner, run_reporting
 from downbeet.lidarr import ManualImportItem, TrackFile
 from downbeet.store import (
@@ -186,7 +187,8 @@ class Proposer:
         async def body() -> None:
             folders: dict[str, int] = defaultdict(int)
             for f in await self._lidarr.unmapped_track_files():
-                folders[str(PurePosixPath(f.path).parent)] += 1
+                # A disc folder's files belong to the album folder above it.
+                folders[str(album_folder_of(PurePosixPath(f.path).parent))] += 1
             report.folders_total = len(folders)
             log.info("proposal scan started", folders=len(folders))
             for folder in sorted(folders):
@@ -201,12 +203,12 @@ class Proposer:
         log.info("proposal scan finished", state=report.state, counts=report.counts)
 
     async def _folder(self, folder: str, file_count: int) -> FolderResult:
-        # Lidarr scans the folder recursively, so keep only the files directly inside it. The
-        # subfolders have their own turn.
+        # Lidarr scans the folder recursively, so keep only the album's own files, directly inside
+        # it or in its disc folders. Other subfolders have their own turn.
         items = [
             i
             for i in await self._lidarr.manual_import(folder)
-            if str(PurePosixPath(i.path).parent) == folder
+            if str(album_folder_of(PurePosixPath(i.path).parent)) == folder
         ]
         try:
             new = evaluate(folder, items)

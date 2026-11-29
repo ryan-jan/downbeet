@@ -246,6 +246,12 @@ any plugin in the config that failed to load, because beets otherwise carries on
 curl -s localhost:8338/api/tagging/status | jq '{worker, missing_plugins}'
 ```
 
+An album is the audio files in its folder, plus any in disc folders one level down whose names start
+with a disc marker, such as `CD1`, `Disc 2` or `Disc 1 - Live`. Downbeet tags them together as one
+album. Audio anywhere else in the folder, such as a `Bonus` folder or a disc folder's own
+subfolder, is probably another album, so Downbeet refuses the folder and says where. Open that album
+on its own instead.
+
 beets runs in a worker process of its own, so a slow or stuck plugin can't hold up the metadata proxy
 Lidarr depends on. A search that takes longer than `DOWNBEET_TAGGING_PREVIEW_TIME_LIMIT` (180 s), or
 an apply longer than `DOWNBEET_TAGGING_APPLY_TIME_LIMIT` (600 s), is stopped and the worker replaced.
@@ -314,9 +320,6 @@ every album matching the filters, and they go into the inbox in artist and album
 asks no metadata source anything. Candidates are only searched when you open an album, because
 Discogs allows about 60 requests a minute. An album you've already tagged or skipped stays as it is,
 however often it's queued again.
-
-The tagging worker only reads audio files directly inside an album's folder, so albums split into
-disc subfolders can be listed and queued but not yet tagged.
 
 ## Rolling back
 

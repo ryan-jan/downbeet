@@ -276,6 +276,56 @@ def test_falls_back_to_the_catalogue_number_with_title_and_artist() -> None:
     )
 
 
+@pytest.mark.usefixtures("beets", "recorded")
+class TestDiscFolders:
+    @pytest.fixture
+    def two_discs(self, tmp_path: Path) -> Path:
+        return beets_sample.make_two_disc_album(tmp_path / "Portishead" / "Dummy")
+
+    def test_previews_every_file_in_every_disc_folder(self, two_discs: Path) -> None:
+        result = worker.preview(str(two_discs), search_ids=[beets_sample.DISCOGS_JAPAN])
+
+        assert [f.file for f in result.files][:1] == ["CD1/01 - Mysterons.flac"]
+        assert len(result.files) == 11
+        [candidate] = [c for c in result.candidates if c.album_id == beets_sample.DISCOGS_JAPAN]
+        assert len(candidate.tracks) == 11
+        assert candidate.unmatched_files == []
+        assert {t.file.split("/")[0] for t in candidate.tracks} == {"CD1", "CD2"}
+
+    def test_applies_to_every_disc_as_one_album(self, two_discs: Path) -> None:
+        result = worker.apply(str(two_discs), "Discogs", beets_sample.DISCOGS_JAPAN)
+
+        files = sorted(two_discs.glob("CD*/*.flac"))
+        assert len(files) == 11
+        assert result.mb_albumid == beets_sample.DISCOGS_JAPAN
+        assert {mediafile.MediaFile(f).mb_albumid for f in files} == {beets_sample.DISCOGS_JAPAN}
+        assert {mediafile.MediaFile(f).catalognum for f in files} == {"POCD-1153"}
+
+    def test_musicbrainz_ids_pair_across_discs(self, two_discs: Path) -> None:
+        worker.apply(
+            str(two_discs),
+            "Discogs",
+            beets_sample.DISCOGS_JAPAN,
+            beets_sample.MUSICBRAINZ_JAPAN,
+        )
+
+        files = [mediafile.MediaFile(f) for f in sorted(two_discs.glob("CD*/*.flac"))]
+        assert {f.mb_albumid for f in files} == {beets_sample.MUSICBRAINZ_JAPAN}
+        assert len({f.mb_trackid for f in files}) == 11
+        assert {f.discogs_release_id for f in files} == {beets_sample.DISCOGS_JAPAN}
+
+    def test_another_album_inside_is_refused_before_anything_is_written(
+        self, two_discs: Path
+    ) -> None:
+        (two_discs / "Bonus").mkdir()
+        (two_discs / "CD1" / "01 - Mysterons.flac").rename(two_discs / "Bonus" / "01.flac")
+
+        with pytest.raises(worker.TaggingError, match="isn't a disc folder"):
+            worker.apply(str(two_discs), "Discogs", beets_sample.DISCOGS_JAPAN)
+
+        assert mediafile.MediaFile(two_discs / "Bonus" / "01.flac").mb_albumid is None
+
+
 @pytest.mark.usefixtures("beets")
 class TestSafety:
     def test_interactive_prompts_fail_instead_of_waiting(self) -> None:

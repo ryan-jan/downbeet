@@ -7,11 +7,13 @@ into the inbox from it, which costs no Lidarr, file or metadata source requests 
 
 import asyncio
 import posixpath
+from pathlib import PurePosixPath
 from typing import Protocol
 
 import mediafile
 import structlog
 
+from downbeet.folders import album_folder_of
 from downbeet.jobs import JobReport, JobRunner, run_reporting
 from downbeet.lidarr import Album, Artist, PathMapper, TrackFile
 from downbeet.store.inbox import InboxRepository, InboxSource, NewInboxItem
@@ -34,8 +36,12 @@ class LibraryScanReport(JobReport):
 
 
 def album_folder(files: list[TrackFile]) -> str:
-    """The folder holding an album's files, as Lidarr sees it: the deepest one they share."""
-    return posixpath.commonpath([posixpath.dirname(f.path) for f in files])
+    """The folder holding an album's files, as Lidarr sees it: the deepest one they share.
+
+    An album whose files are all in one disc folder still gets the folder above it.
+    """
+    shared = posixpath.commonpath([posixpath.dirname(f.path) for f in files])
+    return str(album_folder_of(PurePosixPath(shared)))
 
 
 class LibraryScan:

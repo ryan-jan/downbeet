@@ -61,6 +61,22 @@ def make_album(folder: Path) -> Path:
     return folder
 
 
+def make_two_disc_album(folder: Path) -> Path:
+    """The sample album split across CD1 and CD2, with a cover.jpg beside them (#20)."""
+    make_album(folder)
+    for number, path in enumerate(sorted(folder.glob("*.flac")), start=1):
+        disc = 1 if number <= 6 else 2
+        target = folder / f"CD{disc}" / path.name
+        target.parent.mkdir(exist_ok=True)
+        path.rename(target)
+        tags = mediafile.MediaFile(target)
+        tags.disc, tags.disctotal = disc, 2
+        tags.track = number if disc == 1 else number - 6
+        tags.save()
+    (folder / "cover.jpg").write_bytes(b"\xff\xd8\xff\xd9")
+    return folder
+
+
 def write_config(beetsdir: Path, discogs_token: str, *, ratelimit: int) -> Path:
     beetsdir.mkdir(parents=True, exist_ok=True)
     config = beetsdir / "config.yaml"

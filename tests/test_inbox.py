@@ -295,6 +295,22 @@ class TestFolderWatcher:
         now[0] = 551
         assert len(watcher.poll()) == 1
 
+    def test_disc_folders_make_one_album(self, tmp_path: Path, inbox: InboxRepository) -> None:
+        root = tmp_path / "incoming"
+        album = root / "Portishead" / "Roseland NYC Live"
+        for disc in ("CD1", "CD2"):
+            (album / disc).mkdir(parents=True)
+            shutil.copy(AUDIO, album / disc / "01.flac")
+        now = [0.0]
+        watcher = FolderWatcher([root], inbox, stable_seconds=10, clock=lambda: now[0])
+
+        watcher.poll()
+        now[0] = 11
+        (item,) = watcher.poll()
+
+        assert item.folder == str(album.resolve())
+        assert item.file_count == 2
+
 
 class TestMarkFromTagging:
     def test_follows_a_preview_and_an_apply(self, inbox: InboxRepository) -> None:
@@ -420,6 +436,24 @@ class TestApi:
             "Dummy",
             DUMMY,
         )
+
+    async def test_webhook_files_in_disc_folders_are_one_album(
+        self, client: httpx.AsyncClient, library: Path
+    ) -> None:
+        payload = {
+            "eventType": "ImportFailure",
+            "trackFiles": [
+                {"path": "/data/media/music/Portishead/Dummy/CD1/01.flac"},
+                {"path": "/data/media/music/Portishead/Dummy/CD2/01.flac"},
+            ],
+        }
+
+        await client.post(
+            "/api/inbox/lidarr-webhook", json=payload, params={"secret": "test-webhook-secret"}
+        )
+
+        (item,) = (await client.get("/api/inbox")).json()
+        assert item["folder"] == str(library / "Portishead" / "Dummy")
 
     async def test_webhook_is_off_without_a_secret(self, tmp_path: Path) -> None:
         app = create_app(Settings(data_dir=tmp_path / "off"))

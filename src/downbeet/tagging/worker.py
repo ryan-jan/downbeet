@@ -22,7 +22,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from downbeet.folders import AUDIO_SUFFIXES
+from downbeet.folders import InvalidFolder, album_files, is_disc_folder
 from downbeet.tagging.models import (
     ApplyResult,
     Candidate,
@@ -50,6 +50,9 @@ FORCED_IMPORT = {
     "incremental": False,
     "quiet": True,
     "search_ids": [],
+    # One album per folder, disc subfolders included. album_files has already refused anything
+    # else, and beets' own grouping misses discs when the album folder holds a cover.jpg.
+    "flat": True,
 }
 
 # How far a file's length may be from the MusicBrainz track it takes the IDs of. Wider than the
@@ -141,17 +144,21 @@ def plugin_status(*, progress: Progress = lambda _: None) -> PluginStatus:
 
 
 def _audio_paths(folder: str) -> list[Path]:
-    paths = sorted(
-        p for p in Path(folder).iterdir() if p.is_file() and p.suffix.lower() in AUDIO_SUFFIXES
-    )
+    try:
+        paths = album_files(Path(folder))
+    except InvalidFolder as exc:
+        raise TaggingError(str(exc)) from exc
     if not paths:
         raise TaggingError(f"no audio files in {folder}")
     return paths
 
 
 def _name(item: Any) -> str:
-    path = item.path
-    return Path(os.fsdecode(path)).name
+    """The file's name, with its disc folder in front when it has one, such as CD1/01.flac."""
+    path = Path(os.fsdecode(item.path))
+    if is_disc_folder(path.parent.name):
+        return f"{path.parent.name}/{path.name}"
+    return path.name
 
 
 def _file_tags(item: Any) -> FileTags:
