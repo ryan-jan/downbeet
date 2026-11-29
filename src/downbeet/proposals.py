@@ -11,16 +11,24 @@ import asyncio
 import re
 import uuid
 from collections import defaultdict
+from collections.abc import Iterable
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Protocol
+from typing import Any, Protocol
 
 import structlog
 from pydantic import BaseModel, Field, ValidationError
 
 from downbeet.jobs import JobReport, JobRunner, run_reporting
 from downbeet.lidarr import ManualImportItem, TrackFile
-from downbeet.store import MappingRepository, NewMapping, NewProposal, ProposalRepository
+from downbeet.store import (
+    MappingRepository,
+    NewMapping,
+    NewProposal,
+    Proposal,
+    ProposalRepository,
+    ProposalStatus,
+)
 
 log = structlog.get_logger(__name__)
 
@@ -68,6 +76,20 @@ class ProposeReport(JobReport):
 
 class Skip(Exception):
     """A folder that doesn't qualify for a proposal, with the reason."""
+
+
+class Settled(Skip):
+    """A folder that needs nothing more, because its mapping already exists."""
+
+
+class ScanListener(Protocol):
+    """Told what a scan found, which is how the inbox fills from Lidarr's unmatched albums."""
+
+    def lidarr_unmatched(
+        self, lidarr_folder: str, items: list[ManualImportItem], file_count: int
+    ) -> Any: ...
+    def proposal_rejected(self, proposal: Proposal) -> Any: ...
+    def lidarr_scan_finished(self, unmatched_lidarr_folders: Iterable[str]) -> Any: ...
 
 
 def _score(items: list[ManualImportItem]) -> tuple[float | None, str]:
@@ -149,11 +171,16 @@ def evaluate(folder: str, items: list[ManualImportItem]) -> NewProposal:
 
 class Proposer:
     def __init__(
-        self, lidarr: ProposeLidarr, mappings: MappingRepository, proposals: ProposalRepository
+        self,
+        lidarr: ProposeLidarr,
+        mappings: MappingRepository,
+        proposals: ProposalRepository,
+        listener: ScanListener | None = None,
     ):
         self._lidarr = lidarr
         self._mappings = mappings
         self._proposals = proposals
+        self._listener = listener
 
     async def run(self, report: ProposeReport) -> None:
         async def body() -> None:
@@ -163,15 +190,17 @@ class Proposer:
             report.folders_total = len(folders)
             log.info("proposal scan started", folders=len(folders))
             for folder in sorted(folders):
-                result = await self._folder(folder)
+                result = await self._folder(folder, folders[folder])
                 report.record(result)
                 if result.outcome is FolderOutcome.PROPOSED:
                     log.info("proposed a mapping", **result.model_dump(exclude_none=True))
+            if self._listener is not None:
+                await asyncio.to_thread(self._listener.lidarr_scan_finished, list(folders))
 
         await run_reporting(report, "proposal scan", body)
         log.info("proposal scan finished", state=report.state, counts=report.counts)
 
-    async def _folder(self, folder: str) -> FolderResult:
+    async def _folder(self, folder: str, file_count: int) -> FolderResult:
         # Lidarr scans the folder recursively, so keep only the files directly inside it. The
         # subfolders have their own turn.
         items = [
@@ -183,9 +212,15 @@ class Proposer:
             new = evaluate(folder, items)
             self._check_store(new)
         except Skip as exc:
+            # Anything Lidarr can't match and no proposal settles needs a person, so it goes to
+            # the inbox, with Lidarr's guess.
+            if self._listener is not None and not isinstance(exc, Settled):
+                await asyncio.to_thread(self._listener.lidarr_unmatched, folder, items, file_count)
             return FolderResult(folder=folder, outcome=FolderOutcome.SKIPPED, reason=str(exc))
 
         proposal, created = await asyncio.to_thread(self._proposals.add, new)
+        if self._listener is not None and proposal.status is ProposalStatus.REJECTED:
+            await asyncio.to_thread(self._listener.proposal_rejected, proposal)
         return FolderResult(
             folder=folder,
             outcome=FolderOutcome.PROPOSED if created else FolderOutcome.ALREADY_PROPOSED,
@@ -208,7 +243,7 @@ class Proposer:
             raise Skip("; ".join(e["msg"] for e in exc.errors())) from None
         existing = self._mappings.get(new.source_id)
         if existing is not None and existing.release_id == new.release_id:
-            raise Skip(
+            raise Settled(
                 "already mapped to this release, so Lidarr should match it on its next refresh"
             )
         if existing is not None:

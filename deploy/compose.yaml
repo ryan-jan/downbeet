@@ -36,6 +36,8 @@ services:
       DOWNBEET_LOG_LEVEL: ${DOWNBEET_LOG_LEVEL:-INFO}
       # Tagging with beets. Leave this out to run the Lidarr bridge only.
       DOWNBEET_BEETS_CONFIG_DIR: /config/beets
+      # Optional: Lidarr's webhook, for downloads it couldn't import. See docs/deploy.md.
+      # DOWNBEET_WEBHOOK_SECRET: ${DOWNBEET_WEBHOOK_SECRET}
     volumes:
       - ./downbeet-data:/data
       # Your beets config.yaml, read only. Downbeet never uses a beets library.

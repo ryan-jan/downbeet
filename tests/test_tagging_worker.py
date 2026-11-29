@@ -5,7 +5,6 @@ process, and put back afterwards. The recordings come from dev/beets-tagger/reco
 """
 
 import gzip
-import logging
 import os
 import sys
 import tempfile
@@ -140,16 +139,6 @@ class TestSafety:
 
         with pytest.raises(worker.TaggingError, match="interactive"):
             beets.ui.input_("Enter the code:")
-
-    def test_tokens_are_redacted_from_logs(self) -> None:
-        record = logging.LogRecord(
-            "urllib3", logging.INFO, __file__, 1,
-            "GET /database/search?q=dummy&token=%s HTTP/1.1", ("abc123",), None,
-        )  # fmt: skip
-
-        worker._RedactSecrets().filter(record)
-
-        assert record.getMessage() == "GET /database/search?q=dummy&token=REDACTED HTTP/1.1"
 
 
 class TestRealWorkerProcess:

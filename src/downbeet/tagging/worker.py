@@ -10,7 +10,6 @@ deleted afterwards. ADR 0001 in docs/decisions explains why.
 import io
 import logging
 import os
-import re
 import shutil
 import sys
 import tempfile
@@ -18,6 +17,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from downbeet.folders import AUDIO_SUFFIXES
 from downbeet.tagging.models import (
     ApplyResult,
     Candidate,
@@ -26,23 +26,6 @@ from downbeet.tagging.models import (
     PreviewResult,
     TrackChange,
 )
-
-AUDIO_SUFFIXES = {
-    ".flac",
-    ".mp3",
-    ".m4a",
-    ".mp4",
-    ".ogg",
-    ".oga",
-    ".opus",
-    ".wav",
-    ".aiff",
-    ".aif",
-    ".wma",
-    ".ape",
-    ".wv",
-    ".alac",
-}
 
 # Settings Downbeet forces, whatever the user's beets config says. beets is a tagger here: Lidarr
 # owns paths, and there's no library to resume against or deduplicate in.
@@ -88,25 +71,10 @@ class _LogWriter(io.TextIOBase):
         return len(text)
 
 
-class _RedactSecrets(logging.Filter):
-    """Masks credentials in log lines. The Discogs client sends its token as a query parameter."""
-
-    PATTERN = re.compile(r"(token|key|secret)=[^&\s\"']+", re.IGNORECASE)
-
-    def filter(self, record: logging.LogRecord) -> bool:
-        message = record.getMessage()
-        redacted = self.PATTERN.sub(r"\1=REDACTED", message)
-        if redacted != message:
-            record.msg, record.args = redacted, None
-        return True
-
-
 def _quieten_logs() -> None:
-    # urllib3 logs whole request URLs at debug level, Discogs token included.
+    # urllib3 logs whole request URLs at debug level, Discogs token included. Downbeet's log
+    # formatter redacts credentials too, but this keeps them out of the records entirely.
     logging.getLogger("urllib3").setLevel(logging.INFO)
-    redact = _RedactSecrets()
-    for handler in logging.getLogger().handlers:
-        handler.addFilter(redact)
 
 
 def _refuse_prompt(*args: Any, **kwargs: Any) -> Any:

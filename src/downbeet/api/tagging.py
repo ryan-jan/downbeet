@@ -13,8 +13,9 @@ from starlette.status import (
     HTTP_503_SERVICE_UNAVAILABLE,
 )
 
+from downbeet.folders import InvalidFolder
 from downbeet.tagging.models import PluginStatus
-from downbeet.tagging.service import InvalidFolder, TaggingJob, TaggingService
+from downbeet.tagging.service import TaggingJob, TaggingService
 from downbeet.tagging.supervisor import WorkerState, WorkerSupervisor
 
 router = APIRouter(prefix="/api/tagging", tags=["tagging"])

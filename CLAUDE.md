@@ -72,6 +72,7 @@ src/downbeet/
     db.py       connections, write transactions (BEGIN IMMEDIATE) and versioned migrations
     mappings.py source ID -> Lidarr release mappings, their rules and the change log
     proposals.py proposals waiting for review. A rejected one is never proposed again
+    inbox.py    inbox items. One folder is one item, with every source that found it
   lidarr/       Lidarr's v1 API, optional (on when DOWNBEET_LIDARR_URL is set). Never its database
     client.py   async client. Errors name the method and path only, never the API key
     models.py   pydantic models with only the fields Downbeet uses
@@ -80,6 +81,8 @@ src/downbeet/
   backfill.py   records mappings from the release tags of files Lidarr already matched (read only)
   proposals.py  suggests mappings for unmatched albums from Lidarr's manual import answers
   jobs.py       JobRunner and run_reporting, shared by the backfill and the proposal scan
+  inbox.py      fills the inbox: InboxFeed (Lidarr scan, rejected proposals, webhook), FolderWatcher
+  folders.py    check_folder against the tagging roots, shared by tagging and the inbox
   tagging/      beets as a tagger (ADR 0001), optional (on when DOWNBEET_BEETS_CONFIG_DIR is set)
     worker.py   runs in the worker process: init, preview (tag_album), apply (ImportSession.run)
     supervisor.py spawns the worker, one call at a time, kills and replaces it on hang or crash
@@ -91,6 +94,7 @@ src/downbeet/
     backfill.py /api/backfill, which starts a backfill in the server and reports on it
     proposals.py /api/proposals: scan, list, accept and reject
     tagging.py  /api/tagging: preview, apply, jobs and their SSE events, status
+    inbox.py    /api/inbox: list, add, skip, reopen, and the Lidarr webhook
 tests/
   conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)

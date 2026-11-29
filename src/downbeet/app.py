@@ -1,25 +1,45 @@
 """The FastAPI application."""
 
 import asyncio
-from collections.abc import AsyncIterator
+import contextlib
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
+import structlog
 from fastapi import FastAPI
 
 from downbeet import __version__, metadata
 from downbeet.api import backfill as backfill_api
 from downbeet.api import health
+from downbeet.api import inbox as inbox_api
 from downbeet.api import mappings as mappings_api
 from downbeet.api import proposals as proposals_api
 from downbeet.api import tagging as tagging_api
 from downbeet.backfill import Backfill, backfill_runner
+from downbeet.inbox import FolderWatcher, InboxFeed, mark_from_tagging
 from downbeet.lidarr import LidarrClient, PathMapper, RefreshTrigger
 from downbeet.proposals import Proposer, proposer_runner
 from downbeet.settings import Settings
-from downbeet.store import Database, MappingRepository, ProposalRepository
+from downbeet.store import Database, InboxRepository, MappingRepository, ProposalRepository
 from downbeet.tagging import worker as tagging_worker
-from downbeet.tagging.service import TaggingService
+from downbeet.tagging.service import JobState, TaggingJob, TaggingService
 from downbeet.tagging.supervisor import WorkerInit, WorkerSupervisor
+
+log = structlog.get_logger(__name__)
+
+# The first scheduled Lidarr scan waits this long, so startup isn't a burst of requests to Lidarr.
+FIRST_SCAN_DELAY_SECONDS = 60.0
+
+
+async def _every(seconds: float, first_delay: float, action: Callable[[], Awaitable[None]]) -> None:
+    """Run `action` on a schedule until cancelled. A failing run is logged, not fatal."""
+    await asyncio.sleep(first_delay)
+    while True:
+        try:
+            await action()
+        except Exception:
+            log.exception("scheduled task failed")
+        await asyncio.sleep(seconds)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -31,11 +51,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db.migrate()
         app.state.mappings = MappingRepository(db)
         app.state.proposals = ProposalRepository(db)
+        app.state.inbox = InboxRepository(db)
         app.state.upstream = metadata.UpstreamClient(
             str(settings.metadata_upstream_url),
             settings.metadata_upstream_timeout,
         )
         app.state.paths = PathMapper(settings.path_mappings)
+        app.state.inbox_feed = InboxFeed(app.state.inbox, app.state.paths)
+        background: list[asyncio.Task[None]] = []
 
         # The Lidarr side is optional. Without it, Downbeet still proxies and records mappings.
         app.state.lidarr = None
@@ -51,14 +74,45 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.backfill = backfill_runner(
                 Backfill(app.state.lidarr, app.state.mappings, app.state.paths, app.state.refresh)
             )
+            # The scan that makes proposals also fills the inbox with what Lidarr can't match.
             app.state.propose = proposer_runner(
-                Proposer(app.state.lidarr, app.state.mappings, app.state.proposals)
+                Proposer(
+                    app.state.lidarr, app.state.mappings, app.state.proposals, app.state.inbox_feed
+                )
             )
+            if settings.lidarr_scan_interval_minutes > 0:
+                runner = app.state.propose
+
+                async def scan_lidarr() -> None:
+                    # Skip this turn if someone started a scan by hand.
+                    if not runner.running:
+                        runner.start()
+                        await runner.wait()
+
+                background.append(
+                    asyncio.create_task(
+                        _every(
+                            settings.lidarr_scan_interval_minutes * 60,
+                            FIRST_SCAN_DELAY_SECONDS,
+                            scan_lidarr,
+                        )
+                    )
+                )
+
+        if settings.watch_folders:
+            watcher = FolderWatcher(
+                settings.watch_folders, app.state.inbox, settings.watch_stable_seconds
+            )
+
+            async def watch() -> None:
+                await asyncio.to_thread(watcher.poll)
+
+            background.append(asyncio.create_task(_every(settings.watch_poll_seconds, 0, watch)))
+
         # Tagging is optional too. The worker starts in the background, so a slow or broken beets
         # config never holds up the metadata proxy.
         app.state.tagging = None
         app.state.tagging_worker = None
-        starting: asyncio.Task[None] | None = None
         if settings.beets_config_dir is not None:
             supervisor = WorkerSupervisor(
                 WorkerInit(
@@ -74,6 +128,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 preview_time_limit=settings.tagging_preview_time_limit,
                 apply_time_limit=settings.tagging_apply_time_limit,
             )
+            inbox = app.state.inbox
+
+            def follow_inbox(job: TaggingJob) -> None:
+                mark_from_tagging(inbox, job.kind, job.folder, job.state is JobState.COMPLETED)
+
+            service.listeners.append(follow_inbox)
             app.state.tagging_worker = supervisor
             app.state.tagging = service
 
@@ -81,18 +141,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 await supervisor.start()
                 await service.refresh_plugin_status()
 
-            starting = asyncio.get_running_loop().create_task(start_tagging())
+            background.append(asyncio.create_task(start_tagging()))
         try:
             yield
         finally:
-            if starting is not None:
-                starting.cancel()
+            for task in background:
+                task.cancel()
+            for task in background:
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
             if app.state.tagging is not None:
                 await app.state.tagging.stop()
                 await app.state.tagging_worker.stop()
-            for runner in (app.state.backfill, app.state.propose):
-                if runner is not None:
-                    await runner.stop()
+            for job_runner in (app.state.backfill, app.state.propose):
+                if job_runner is not None:
+                    await job_runner.stop()
             if app.state.refresh is not None:
                 await app.state.refresh.stop()
             if app.state.lidarr is not None:
@@ -106,5 +169,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(mappings_api.router)
     app.include_router(backfill_api.router)
     app.include_router(proposals_api.router)
+    app.include_router(inbox_api.router)
     app.include_router(tagging_api.router)
     return app

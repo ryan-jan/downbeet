@@ -92,6 +92,28 @@ class Settings(BaseSettings):
         gt=0,
         description="Seconds applying a candidate may take before it's stopped.",
     )
+    watch_folders: list[Path] = Field(
+        default_factory=list,
+        description="Folders whose new album folders go into the inbox, for use without Lidarr.",
+    )
+    watch_stable_seconds: float = Field(
+        default=300.0, ge=0, description="How long a folder must stay unchanged before it's added."
+    )
+    watch_poll_seconds: float = Field(
+        default=30.0, gt=0, description="How often to look in the watched folders."
+    )
+    lidarr_scan_interval_minutes: float = Field(
+        default=0.0,
+        ge=0,
+        description="How often to ask Lidarr about its unmatched files, filling the inbox and "
+        "proposals. Off (0) by default, because each scan asks Lidarr about every folder of "
+        "unmatched files, which is slow on a large library.",
+    )
+    webhook_secret: SecretStr | None = Field(
+        default=None,
+        description="Turns on the Lidarr webhook. Lidarr sends it as ?secret= in the URL or as the "
+        "password.",
+    )
     path_mappings: dict[str, str] = Field(
         default_factory=dict,
         description="Lidarr's paths and the paths Downbeet sees them at, such as "
@@ -112,7 +134,7 @@ class Settings(BaseSettings):
     def effective_tagging_roots(self) -> list[Path]:
         if self.tagging_roots:
             return self.tagging_roots
-        return [Path(local) for local in self.path_mappings.values()]
+        return [Path(local) for local in self.path_mappings.values()] + list(self.watch_folders)
 
     @classmethod
     def settings_customise_sources(

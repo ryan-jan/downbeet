@@ -50,6 +50,10 @@ Downbeet reads environment variables prefixed `DOWNBEET_`.
 | `DOWNBEET_TAGGING_ROOTS` | path mappings | Folders Downbeet may tag, as a JSON list, such as `["/music"]`. |
 | `DOWNBEET_TAGGING_PREVIEW_TIME_LIMIT` | `180` | Seconds a candidate search may take before it's stopped. |
 | `DOWNBEET_TAGGING_APPLY_TIME_LIMIT` | `600` | Seconds an apply may take before it's stopped. |
+| `DOWNBEET_LIDARR_SCAN_INTERVAL_MINUTES` | `0` (off) | How often to ask Lidarr about unmatched files for the inbox and proposals. |
+| `DOWNBEET_WATCH_FOLDERS` | `[]` | Folders whose new album folders join the inbox, as a JSON list. |
+| `DOWNBEET_WATCH_STABLE_SECONDS` | `300` | How long a new folder must stay unchanged before it's added. |
+| `DOWNBEET_WEBHOOK_SECRET` | unset | Turns on the Lidarr webhook. Never logged. |
 | `DOWNBEET_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. Logs are JSON on stdout. |
 
 ### Users and volumes
@@ -209,6 +213,35 @@ fetchart saves `cover.jpg` next to the files. Lidarr only writes its own album a
 metadata writer is on, which it isn't by default, and names it `folder.jpg`. With Kodi metadata on,
 though, Lidarr counts `cover.jpg` as one of its own album images. To keep art only inside the files,
 set `embedart: remove_art_file: yes`.
+
+## 7. The inbox
+
+The inbox lists albums waiting to be tagged, at `GET /api/inbox`. The browser UI will show it once
+phase 2 is finished. One folder is one item, whichever of these found it.
+
+* **Lidarr's unmatched albums.** Whenever you run `downbeet propose`, and every
+  `DOWNBEET_LIDARR_SCAN_INTERVAL_MINUTES` if you set it, Downbeet asks Lidarr what it would do with
+  each folder of unmatched files. The schedule is off by default, because each scan asks Lidarr about
+  every such folder, which is slow on a large library. Run one by hand first to see how long it
+  takes. Folders that make a good proposal wait in the proposals list. The rest go into the
+  inbox with Lidarr's guess at the album and release, where it has one. An item leaves the inbox once
+  Lidarr matches its files, and comes back if they become unmatched again.
+* **Rejected proposals.** Rejecting a proposal puts its album in the inbox, because Lidarr's guess
+  was wrong.
+* **A watched folder,** for use without Lidarr. Set `DOWNBEET_WATCH_FOLDERS`, for example
+  `["/music/incoming"]`. A new album folder is added once its files have stopped changing for
+  `DOWNBEET_WATCH_STABLE_SECONDS` (300). Watched folders count as tagging roots.
+* **Lidarr's webhook,** off unless `DOWNBEET_WEBHOOK_SECRET` is set. In Lidarr, add a Webhook
+  connection (Settings > Connect) with the URL
+  `http://downbeet:8338/api/inbox/lidarr-webhook?secret=<your secret>`, or put the secret in its
+  password field instead, and tick "On Release Import" and "On Import Failure". Import failures are
+  the useful ones, since they're downloads Lidarr couldn't match. Downbeet redacts the secret from its
+  logs.
+* **By hand,** with `POST /api/inbox` and a folder inside a tagging root.
+
+Skipping an item (`POST /api/inbox/{id}/skip`) keeps it out of the inbox for good, and reopening it
+(`POST /api/inbox/{id}/reopen`) brings it back. Starting a candidate search for an item's folder
+marks it in progress, and applying a candidate marks it tagged.
 
 ## Rolling back
 

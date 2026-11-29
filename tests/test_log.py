@@ -41,3 +41,22 @@ def test_level_filters_lower_records(capsys: pytest.CaptureFixture[str]) -> None
 
     events = [json.loads(line)["event"] for line in capsys.readouterr().out.splitlines()]
     assert events == ["loud"]
+
+
+def test_credentials_in_urls_are_redacted(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging(LogLevel.INFO, LogFormat.JSON)
+
+    logging.getLogger("uvicorn.access").info(
+        '%s - "%s %s HTTP/1.1" %d',
+        "127.0.0.1", "POST", "/api/inbox/lidarr-webhook?secret=hunter2&x=1", 202,
+    )  # fmt: skip
+    structlog.get_logger("downbeet.test").info(
+        "fetched", url="https://api.discogs.com/database/search?q=dummy&token=abc123"
+    )
+
+    out = capsys.readouterr().out
+    assert "hunter2" not in out
+    assert "abc123" not in out
+    lines = [json.loads(line) for line in out.splitlines()]
+    assert "secret=REDACTED&x=1" in lines[0]["event"]
+    assert lines[1]["url"].endswith("token=REDACTED")

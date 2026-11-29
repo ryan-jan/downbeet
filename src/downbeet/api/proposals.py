@@ -18,6 +18,7 @@ from starlette.status import (
     HTTP_503_SERVICE_UNAVAILABLE,
 )
 
+from downbeet.inbox import InboxFeed
 from downbeet.jobs import JobRunner
 from downbeet.lidarr import RefreshTrigger
 from downbeet.proposals import ProposeReport
@@ -131,6 +132,10 @@ def _decide(request: Request, proposal_id: int, accept: bool) -> Proposal:
         trigger: RefreshTrigger | None = request.app.state.refresh
         if trigger is not None:
             trigger.request([decided.artist_id])
+    else:
+        # Someone decided Lidarr's guess was wrong, so the album needs tagging by hand.
+        feed: InboxFeed = request.app.state.inbox_feed
+        feed.proposal_rejected(decided)
     return decided
 
 

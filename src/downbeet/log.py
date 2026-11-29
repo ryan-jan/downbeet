@@ -1,11 +1,30 @@
 """Structured logging to stdout for Downbeet and the libraries it runs on."""
 
 import logging
+import re
 import sys
+from collections.abc import MutableMapping
+from typing import Any
 
 import structlog
 
 from downbeet.settings import LogFormat, LogLevel
+
+# Credentials that can turn up in URLs: the webhook secret in uvicorn's access log, or the Discogs
+# token the Discogs client sends as a query parameter.
+SECRET_PATTERN = re.compile(
+    r"((?:token|secret|password|apikey|api_key|key)=)[^&\s\"']+", re.IGNORECASE
+)
+
+
+def redact_secrets(
+    _logger: Any, _method: str, event_dict: MutableMapping[str, Any]
+) -> MutableMapping[str, Any]:
+    for name, value in event_dict.items():
+        if isinstance(value, str) and "=" in value:
+            event_dict[name] = SECRET_PATTERN.sub(r"\1REDACTED", value)
+    return event_dict
+
 
 _SHARED_PROCESSORS: list[structlog.types.Processor] = [
     structlog.contextvars.merge_contextvars,
@@ -42,6 +61,7 @@ def configure_logging(level: LogLevel, fmt: LogFormat) -> None:
             processors=[
                 structlog.stdlib.ProcessorFormatter.remove_processors_meta,
                 structlog.processors.format_exc_info,
+                redact_secrets,
                 renderer,
             ],
         )

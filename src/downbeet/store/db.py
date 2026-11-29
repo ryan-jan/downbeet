@@ -60,6 +60,30 @@ MIGRATIONS: tuple[str, ...] = (
     );
     CREATE INDEX proposals_status ON proposals (status);
     """,
+    """
+    -- Albums waiting to be tagged. One folder is one item, whichever sources found it.
+    CREATE TABLE inbox_items (
+        id                INTEGER PRIMARY KEY,
+        folder            TEXT NOT NULL UNIQUE,
+        lidarr_folder     TEXT,
+        state             TEXT NOT NULL
+                          CHECK (state IN ('new', 'in_progress', 'tagged', 'skipped', 'matched')),
+        sources           TEXT NOT NULL,
+        file_count        INTEGER,
+        artist_name       TEXT,
+        album_title       TEXT,
+        lidarr_artist_id  INTEGER,
+        lidarr_album_id   INTEGER,
+        guess_album_id    TEXT,
+        guess_release_id  TEXT,
+        guess_score       REAL,
+        guess_reasons     TEXT,
+        proposal_id       INTEGER,
+        created_at        TEXT NOT NULL,
+        updated_at        TEXT NOT NULL
+    );
+    CREATE INDEX inbox_items_state ON inbox_items (state);
+    """,
 )
 
 

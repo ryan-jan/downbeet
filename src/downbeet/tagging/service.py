@@ -12,6 +12,7 @@ from typing import Any, Protocol
 import structlog
 from pydantic import BaseModel, Field, PrivateAttr
 
+from downbeet.folders import check_folder
 from downbeet.tagging import worker
 from downbeet.tagging.models import ApplyResult, PluginStatus, PreviewResult
 from downbeet.tagging.supervisor import WorkerError
@@ -74,10 +75,6 @@ class TaggingJob(BaseModel):
             await self._changed.wait()
 
 
-class InvalidFolder(Exception):
-    """A folder the API won't tag. The message is fit to show a user."""
-
-
 class Worker(Protocol):
     async def call(
         self,
@@ -102,31 +99,15 @@ class TaggingService:
         self.roots = [Path(r).resolve() for r in roots]
         self._preview_limit = preview_time_limit
         self._apply_limit = apply_time_limit
+        # Told when a job starts and when it finishes, which is how the inbox follows along.
+        self.listeners: list[Callable[[TaggingJob], None]] = []
         self._jobs: OrderedDict[str, TaggingJob] = OrderedDict()
         self._tasks: set[asyncio.Task[None]] = set()
         # Cached so the health check never waits behind a long candidate search.
         self.plugins: PluginStatus | None = None
 
     def check_folder(self, folder: str) -> str:
-        """The folder's resolved path, if it's somewhere Downbeet may tag."""
-        if not self.roots:
-            raise InvalidFolder(
-                "no tagging roots are configured. Set DOWNBEET_TAGGING_ROOTS or "
-                "DOWNBEET_PATH_MAPPINGS."
-            )
-        try:
-            path = Path(folder).resolve(strict=True)
-        except (OSError, RuntimeError):
-            raise InvalidFolder(f"{folder} doesn't exist") from None
-        if not any(path.is_relative_to(root) for root in self.roots):
-            raise InvalidFolder(f"{folder} isn't inside a tagging root")
-        if not path.is_dir():
-            raise InvalidFolder(f"{folder} isn't a folder")
-        if not any(
-            p.is_file() and p.suffix.lower() in worker.AUDIO_SUFFIXES for p in path.iterdir()
-        ):
-            raise InvalidFolder(f"{folder} has no audio files")
-        return str(path)
+        return check_folder(folder, self.roots)
 
     async def preview(
         self,
@@ -176,6 +157,13 @@ class TaggingService:
             task.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)
 
+    def _notify(self, job: TaggingJob) -> None:
+        for listener in self.listeners:
+            try:
+                listener(job)
+            except Exception:
+                log.exception("a tagging job listener failed", job_id=job.id)
+
     def _submit(
         self,
         kind: JobKind,
@@ -192,6 +180,7 @@ class TaggingService:
         while len(self._jobs) > MAX_JOBS:
             self._jobs.popitem(last=False)
         job.emit("queued", {"id": job.id})
+        self._notify(job)
 
         async def run() -> None:
             def on_progress(message: str) -> None:
@@ -220,6 +209,7 @@ class TaggingService:
             finally:
                 job.finished_at = datetime.now(UTC)
                 job.emit(job.state.value, job.model_dump(mode="json"))
+                self._notify(job)
                 log.info("tagging job finished", job_id=job.id, kind=kind, state=job.state)
 
         task = asyncio.get_running_loop().create_task(run())
