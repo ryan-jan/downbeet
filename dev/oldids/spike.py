@@ -3,7 +3,7 @@
 Usage: python spike.py COMMAND [ARGS]
 
   setup                    root folder and the test artist, unmonitored
-  source default|proxy     point Lidarr's metadata source at the upstream or the proxy
+  source default|proxy|URL point Lidarr's metadata source at the upstream, the proxy or a URL
   inject RELEASE=ID ...    write data/inject.json (no arguments clears it)
   refresh                  refresh the test artist and wait for it
   proposals DIR            show what manual import would do with /incoming/DIR
@@ -145,7 +145,8 @@ def setup() -> None:
 
 def source(which: str) -> None:
     cfg = call("GET", "/config/metadataprovider")
-    cfg["metadataSource"] = PROXY_FOR_LIDARR if which == "proxy" else ""
+    sources = {"proxy": PROXY_FOR_LIDARR, "default": ""}
+    cfg["metadataSource"] = sources.get(which, which)
     call("PUT", f"/config/metadataprovider/{cfg['id']}", cfg)
     print(f"metadataSource = {cfg['metadataSource']!r}")
 

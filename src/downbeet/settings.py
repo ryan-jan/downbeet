@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     metadata_upstream_timeout: float = Field(
         default=30.0, gt=0, description="Seconds to wait for the metadata server."
     )
+    metadata_inject: bool = Field(
+        default=True,
+        description="Add recorded IDs to metadata responses. Off makes the proxy a pure "
+        "pass-through, which helps when debugging.",
+    )
 
     @property
     def database_path(self) -> Path:

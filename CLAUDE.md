@@ -49,6 +49,7 @@ src/downbeet/
   settings.py   pydantic-settings model
   metadata/     Lidarr's metadata API under /metadata
     proxy.py    the six routes Lidarr calls
+    inject.py   adds recorded IDs to album OldIds and to the recent/artist and recent/album feeds
     upstream.py pooled httpx client for the upstream metadata server, created in the app lifespan
   store/        Downbeet's SQLite database in the data directory
     db.py       connections, write transactions (BEGIN IMMEDIATE) and versioned migrations

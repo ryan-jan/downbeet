@@ -143,6 +143,19 @@ class MappingRepository:
             ).fetchall()
         return [_row(r) for r in rows]
 
+    def find_by_releases(self, release_ids: list[str]) -> list[Mapping]:
+        """Mappings for any of these releases, in a single query."""
+        if not release_ids:
+            return []
+        marks = ", ".join("?" for _ in release_ids)
+        with self._db.read() as conn:
+            rows = conn.execute(
+                f"SELECT * FROM release_mappings WHERE release_id IN ({marks}) "  # noqa: S608
+                "ORDER BY created_at, source_id",
+                [r.lower() for r in release_ids],
+            ).fetchall()
+        return [_row(r) for r in rows]
+
     def list_by_album(self, album_id: str) -> list[Mapping]:
         return self.find(album_id=album_id)
 

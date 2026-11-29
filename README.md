@@ -136,7 +136,12 @@ Downbeet serves these routes under `/metadata`. To use it, set Lidarr's metadata
 `http://<downbeet>:8338/metadata` with Lidarr's API (`PUT /api/v1/config/metadataprovider`).
 Downbeet forwards to `https://api.lidarr.audio/api/v0.4` unless
 `DOWNBEET_METADATA_UPSTREAM_URL` says otherwise. It follows upstream redirects itself, passes
-upstream status codes through, and answers 503 when the upstream can't be reached.
+upstream status codes through, and answers 503 when the upstream can't be reached. Setting
+`DOWNBEET_METADATA_INJECT=false` turns the additions off, which makes it a pure pass-through for
+debugging. It never adds an ID that the album already uses on another release.
+
+#3 found that Lidarr only uses the release group tag to search for new artists, and only accepts a
+GUID there, so there are no album-level mappings.
 
 The response schema is in Lidarr's
 [`SkyHook/Resource`](https://github.com/Lidarr/Lidarr/tree/develop/src/NzbDrone.Core/MetadataSource/SkyHook/Resource)
