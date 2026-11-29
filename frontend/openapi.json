@@ -2530,7 +2530,7 @@
   },
   "info": {
     "title": "Downbeet",
-    "version": "0.6.0"
+    "version": "unversioned"
   },
   "openapi": "3.1.0",
   "paths": {

@@ -120,3 +120,5 @@ def test_openapi_prints_the_schema() -> None:
     schema = json.loads(result.stdout)
     assert "/api/inbox" in schema["paths"]
     assert "/api/tagging/jobs/{job_id}/events" in schema["paths"]
+    # A release bumping the version mustn't change the committed copy the UI's types come from.
+    assert schema["info"]["version"] == "unversioned"

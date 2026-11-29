@@ -65,7 +65,11 @@ def serve(config: Path | None) -> None:
 def openapi() -> None:
     """Print the API's OpenAPI schema, which the UI's types are generated from."""
     app = create_app(Settings())
-    click.echo(json.dumps(app.openapi(), indent=2, sort_keys=True))
+    schema = app.openapi()
+    # The committed copy must not change when a release bumps the version, or CI's drift check
+    # fails on the next push. The live /openapi.json keeps the real version.
+    schema["info"]["version"] = "unversioned"
+    click.echo(json.dumps(schema, indent=2, sort_keys=True))
 
 
 @main.group()
