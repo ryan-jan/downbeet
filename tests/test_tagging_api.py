@@ -235,6 +235,23 @@ class TestJobs:
         assert events[1][1] == {"message": "step one"}
         assert events[2][1]["result"]["recommendation"] == "strong"
 
+    async def test_recent_jobs_for_a_folder_newest_first(
+        self, client: httpx.AsyncClient, tagging: TaggingService, library: Path
+    ) -> None:
+        folder = str(library / "Portishead" / "Dummy")
+        first = (await client.post("/api/tagging/preview", json={"folder": folder})).json()
+        await finished(client, first["id"])
+        second = (await client.post("/api/tagging/preview", json={"folder": folder})).json()
+        await finished(client, second["id"])
+
+        jobs = (
+            await client.get("/api/tagging/jobs", params={"folder": folder, "kind": "preview"})
+        ).json()
+        other = (await client.get("/api/tagging/jobs", params={"folder": str(library)})).json()
+
+        assert [j["id"] for j in jobs] == [second["id"], first["id"]]
+        assert other == []
+
     async def test_unknown_job_is_404(
         self, client: httpx.AsyncClient, tagging: TaggingService
     ) -> None:

@@ -12,3 +12,7 @@ htmlcov/
 .env
 /data/
 node_modules/
+
+# The browser UI, built by Vite from frontend/.
+/src/downbeet/web/
+frontend/node_modules/

@@ -4,4 +4,7 @@
 !README.md
 !LICENSE
 !src/
+!frontend/
+frontend/node_modules
+src/downbeet/web
 **/__pycache__

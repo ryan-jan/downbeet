@@ -10,8 +10,9 @@ library manager. If you want a full web front end for a beets library, use
 [beets-flask](https://github.com/pSpitzner/beets-flask), which works well alongside Downbeet.
 
 > **Status:** phase 1, the Lidarr bridge, is done. [`docs/deploy.md`](docs/deploy.md) sets it up
-> beside Lidarr and explains how to turn it off again. Phase 2 has started. The tagging service and
-> the inbox work through the API, and the browser UI comes next.
+> beside Lidarr and explains how to turn it off again. Phase 2 is under way. The browser UI can take
+> an album from the inbox to tagged, and confirming the matching MusicBrainz release (#16), the
+> library view (#19) and login (#15) come next.
 > [`CLAUDE.md`](CLAUDE.md) explains how to run, test and lint the code.
 
 ## Why
@@ -223,9 +224,9 @@ you recorded, including albums whose names or track lists differ too much to mat
   Candidates come from beets' autotagger directly. A choice is applied through beets' own
   `ImportSession`, run for one folder with the chosen release as its only search ID, so plugins
   behave exactly as in `beet import`. All of it runs in a supervised worker process.
-- **Stack.** The backend is Python with FastAPI, because beets is Python. The frontend is likely
-  React with shadcn/ui, decided in #14, so the tagging service is a JSON API with Server-Sent
-  Events for progress.
+- **Stack.** Decided. The backend is Python with FastAPI, because beets is Python. The frontend is a
+  React single-page app with shadcn/ui, served by FastAPI, talking to a JSON API with Server-Sent
+  Events for progress ([ADR 0003](docs/decisions/0003-build-the-ui-as-a-react-single-page-app-with-shadcn-ui.md)).
 - **Authentication.** Downbeet will usually sit behind a reverse proxy on a home network, but it
   should still have some form of login.
 

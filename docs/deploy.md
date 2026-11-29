@@ -173,8 +173,8 @@ and imports the album, as long as its "Rescan Artist Folder after Refresh" setti
 
 ## 6. Tagging with beets
 
-Downbeet can tag albums with beets' autotagger, through its API for now and through the browser UI
-once phase 2 is finished. It uses beets as a tagger only, and never keeps a beets library.
+Downbeet can tag albums with beets' autotagger, in the browser at `http://<downbeet>:8338/` or through
+its API. It uses beets as a tagger only, and never keeps a beets library.
 
 1. Put a beets `config.yaml` in a folder and mount it read-only, as the example does at
    `/config/beets`. Your existing beets config works. Downbeet reads its sources, plugins, matching
@@ -216,8 +216,10 @@ set `embedart: remove_art_file: yes`.
 
 ## 7. The inbox
 
-The inbox lists albums waiting to be tagged, at `GET /api/inbox`. The browser UI will show it once
-phase 2 is finished. One folder is one item, whichever of these found it.
+The inbox lists albums waiting to be tagged, in the browser UI and at `GET /api/inbox`. Open an album
+from it to search for candidates, compare them with your files, and apply one. Keyboard shortcuts
+work like beets' prompts: `j` and `k` choose a candidate, `a` applies it, `/` searches by release ID,
+`s` skips the album and `n` moves to the next one. One folder is one item, whichever of these found it.
 
 * **Lidarr's unmatched albums.** Whenever you run `downbeet propose`, and every
   `DOWNBEET_LIDARR_SCAN_INTERVAL_MINUTES` if you set it, Downbeet asks Lidarr what it would do with

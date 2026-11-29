@@ -2,6 +2,14 @@
 
 FROM ghcr.io/astral-sh/uv:0.13.1 AS uv
 
+# The browser UI, built to static files that FastAPI serves (src/downbeet/web.py).
+FROM node:26-slim AS ui
+WORKDIR /repo/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY frontend ./
+RUN npm run build
+
 FROM python:3.13-slim-trixie AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
@@ -14,6 +22,7 @@ COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-install-project
 COPY src ./src
+COPY --from=ui /repo/src/downbeet/web/dist ./src/downbeet/web/dist
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 

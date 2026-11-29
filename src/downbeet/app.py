@@ -24,6 +24,7 @@ from downbeet.store import Database, InboxRepository, MappingRepository, Proposa
 from downbeet.tagging import worker as tagging_worker
 from downbeet.tagging.service import JobState, TaggingJob, TaggingService
 from downbeet.tagging.supervisor import WorkerInit, WorkerSupervisor
+from downbeet.web import mount_ui
 
 log = structlog.get_logger(__name__)
 
@@ -171,4 +172,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(proposals_api.router)
     app.include_router(inbox_api.router)
     app.include_router(tagging_api.router)
+    # Last, so every API route above keeps priority over the UI's fallback.
+    mount_ui(app)
     return app

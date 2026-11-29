@@ -3,9 +3,9 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: ^tests/fixtures/
+        exclude: &generated ^(tests/fixtures/|frontend/openapi\.json|frontend/src/api/schema\.d\.ts|frontend/src/routeTree\.gen\.ts)
       - id: end-of-file-fixer
-        exclude: ^tests/fixtures/
+        exclude: *generated
       - id: check-yaml
       - id: check-toml
       - id: check-merge-conflict

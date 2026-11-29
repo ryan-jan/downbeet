@@ -111,3 +111,12 @@ class TestMappingsCommand:
 
         assert result.exit_code == 1
         assert "can't reach Downbeet" in result.stderr
+
+
+def test_openapi_prints_the_schema() -> None:
+    result = CliRunner().invoke(cli.main, ["openapi"])
+
+    assert result.exit_code == 0, result.output
+    schema = json.loads(result.stdout)
+    assert "/api/inbox" in schema["paths"]
+    assert "/api/tagging/jobs/{job_id}/events" in schema["paths"]

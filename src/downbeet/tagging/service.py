@@ -141,6 +141,15 @@ class TaggingService:
     def get(self, job_id: str) -> TaggingJob | None:
         return self._jobs.get(job_id)
 
+    def find(self, folder: str | None = None, kind: JobKind | None = None) -> list[TaggingJob]:
+        """Recent jobs, newest first."""
+        jobs = reversed(self._jobs.values())
+        return [
+            j
+            for j in jobs
+            if (folder is None or j.folder == folder) and (kind is None or j.kind is kind)
+        ]
+
     async def refresh_plugin_status(self) -> PluginStatus | None:
         try:
             result = await self._worker.call(worker.plugin_status, time_limit=30)

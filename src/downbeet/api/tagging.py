@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -15,7 +16,7 @@ from starlette.status import (
 
 from downbeet.folders import InvalidFolder
 from downbeet.tagging.models import PluginStatus
-from downbeet.tagging.service import TaggingJob, TaggingService
+from downbeet.tagging.service import JobKind, TaggingJob, TaggingService
 from downbeet.tagging.supervisor import WorkerState, WorkerSupervisor
 
 router = APIRouter(prefix="/api/tagging", tags=["tagging"])
@@ -96,6 +97,20 @@ async def start_apply(request: Request, body: ApplyRequest) -> TaggingJob:
         return await service.apply(body.folder, body.source, body.album_id)
     except InvalidFolder as exc:
         raise HTTPException(HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+
+
+@router.get("/jobs")
+def list_jobs(
+    request: Request, folder: str | None = None, kind: JobKind | None = None
+) -> list[TaggingJob]:
+    """Recent jobs, newest first, so a page can show a folder's last search again."""
+    resolved = folder
+    if folder is not None:
+        try:
+            resolved = str(Path(folder).resolve())
+        except (OSError, RuntimeError):
+            return []
+    return _service(request).find(resolved, kind)
 
 
 def _job(request: Request, job_id: str) -> TaggingJob:

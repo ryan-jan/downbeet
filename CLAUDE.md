@@ -29,6 +29,30 @@ pushes to `main` through the release workflow. It uses `uv sync --locked`, so co
 whenever dependencies change. Add dependencies with `uv add` (or `uv add --dev`) rather than
 editing `pyproject.toml` by hand.
 
+## Frontend
+
+The browser UI is a React app in `frontend/` (ADR 0003), built with Vite and npm, using shadcn/ui on
+Tailwind, TanStack Router (file-based routes in `frontend/src/routes`) and TanStack Query. Its build
+goes into `src/downbeet/web/dist`, which is gitignored, and FastAPI serves it at `/`
+(`src/downbeet/web.py`).
+
+```sh
+cd frontend
+npm ci
+npm run dev        # Vite on :5173, proxying /api and /healthz to a Downbeet on :8338
+npm test           # Vitest
+npm run lint       # oxlint
+npm run build      # vite build, then tsc type checks
+npm run api        # regenerate openapi.json and src/api/schema.d.ts after changing the API
+```
+
+The API types in `src/api/schema.d.ts` are generated from the backend's OpenAPI schema
+(`downbeet openapi`), never written by hand. Run `npm run api` after changing an endpoint or model and
+commit both files. CI fails if they've drifted. `openapi-typescript` runs through `npx` because it
+needs TypeScript 5 and the project uses TypeScript 7. Add shadcn/ui components with
+`npx shadcn@latest add <name>`. They're Base UI based, so triggers take a `render` prop rather than
+`asChild`.
+
 ## Releases
 
 Releases are automatic, as in otterwiki-holt. Every push to `main` runs CI and then
@@ -100,6 +124,10 @@ tests/
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)
 deploy/         example compose.yaml and .env for running beside Lidarr (docs/deploy.md)
 Dockerfile      multi-stage uv build, runs `downbeet serve` as UID 1000 by default
+frontend/       the browser UI (see Frontend below)
+  src/routes/   pages, as TanStack Router file routes
+  src/components/  shared components, with shadcn/ui's in components/ui
+  src/lib/      jobs (SSE), hotkeys, compare and ID helpers, with Vitest tests
 dev/            throwaway spike environments, excluded from ruff
 tests/beets_sample.py and tests/fixtures/beets/  sample album and recorded MusicBrainz and Discogs
                 responses. Re-record with dev/beets-tagger/record_fixtures.py

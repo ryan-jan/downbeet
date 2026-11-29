@@ -61,6 +61,13 @@ def serve(config: Path | None) -> None:
     )
 
 
+@main.command()
+def openapi() -> None:
+    """Print the API's OpenAPI schema, which the UI's types are generated from."""
+    app = create_app(Settings())
+    click.echo(json.dumps(app.openapi(), indent=2, sort_keys=True))
+
+
 @main.group()
 def mappings() -> None:
     """List, add and delete release mappings on a running Downbeet.
