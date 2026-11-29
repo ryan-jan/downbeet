@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { applyFields, candidateKey } from './confirm'
+import { describeReleaseTag, sourceFilter } from './library'
 import { formatLength, lengthsDiffer, shortFolder, titleChange } from './compare'
 import { parseReleaseId } from './ids'
 
@@ -76,5 +77,30 @@ describe('applyFields', () => {
 
   it('keys candidates by source and ID', () => {
     expect(candidateKey({ source: 'Discogs', album_id: '3064618' })).toBe('Discogs:3064618')
+  })
+})
+
+describe('library', () => {
+  const japan = 'e9a123bd-711f-4e19-a06f-5aff5330daa8'
+  const album = { release_id: japan, release_tag: null, source_tag: null, read_error: null }
+
+  it('maps the tagged-from filter to the API', () => {
+    expect(sourceFilter(undefined)).toBeUndefined()
+    expect(sourceFilter('other')).toBe(true)
+    expect(sourceFilter('musicbrainz')).toBe(false)
+  })
+
+  it('describes release tags', () => {
+    expect(describeReleaseTag(album).label).toBe('No release ID')
+    expect(describeReleaseTag({ ...album, release_tag: japan }).label).toBe('MusicBrainz')
+    expect(describeReleaseTag({ ...album, release_tag: japan.toUpperCase() }).label).toBe('MusicBrainz')
+    expect(
+      describeReleaseTag({ ...album, release_tag: '00163fb1-5ab7-4fec-b0dd-a915e2722340' }).label,
+    ).toBe('Another MusicBrainz release')
+    expect(describeReleaseTag({ ...album, release_tag: '3064618' }).label).toBe('Discogs or other 3064618')
+    expect(describeReleaseTag({ ...album, release_tag: japan, source_tag: '3064618' }).label).toBe(
+      'MusicBrainz, Discogs 3064618',
+    )
+    expect(describeReleaseTag({ ...album, read_error: 'OSError' }).tone).toBe('warn')
   })
 })

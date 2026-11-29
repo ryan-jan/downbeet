@@ -66,6 +66,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inbox/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Next Item
+         * @description The next open item in pass order (artist, then album), wrapping round. Null when none.
+         *
+         *     Without `after`, the first open item, which is where a pass left off.
+         */
+        get: operations["next_item_api_inbox_next_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/inbox/{item_id}": {
         parameters: {
             query?: never;
@@ -114,6 +136,84 @@ export interface paths {
          * @description Leave an album out of the inbox. Scans won't bring it back.
          */
         post: operations["skip_item_api_inbox__item_id__skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Albums
+         * @description Albums from the last library scan, by artist then title. Reads no files and asks no one.
+         */
+        get: operations["list_albums_api_library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/artists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Artists */
+        get: operations["list_artists_api_library_artists_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue Albums
+         * @description Put albums in the inbox to be tagged again. Nothing is looked up until one is opened.
+         */
+        post: operations["queue_albums_api_library_queue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scan Status */
+        get: operations["scan_status_api_library_scan_get"];
+        put?: never;
+        /**
+         * Start Scan
+         * @description Rebuild the index from Lidarr, reading one file of each album for its release ID.
+         */
+        post: operations["start_scan_api_library_scan_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -842,7 +942,7 @@ export interface components {
          * InboxSource
          * @enum {string}
          */
-        InboxSource: "lidarr-unmatched" | "proposal" | "folder" | "webhook" | "manual";
+        InboxSource: "lidarr-unmatched" | "proposal" | "folder" | "webhook" | "manual" | "library";
         /**
          * InboxState
          * @enum {string}
@@ -858,6 +958,93 @@ export interface components {
          * @enum {string}
          */
         JobState: "queued" | "running" | "completed" | "failed";
+        /** LibraryAlbum */
+        LibraryAlbum: {
+            /** Album Id */
+            album_id: string;
+            /** Artist Id */
+            artist_id: string;
+            /** Artist Name */
+            artist_name: string;
+            /** File Count */
+            file_count: number;
+            /** Folder */
+            folder: string;
+            /** Inbox Item Id */
+            inbox_item_id?: number | null;
+            inbox_state?: components["schemas"]["InboxState"] | null;
+            /** Lidarr Album Id */
+            lidarr_album_id: number;
+            /** Lidarr Artist Id */
+            lidarr_artist_id: number;
+            /** Lidarr Folder */
+            lidarr_folder: string;
+            /** Other Source */
+            readonly other_source: boolean;
+            /** Read Error */
+            read_error?: string | null;
+            /** Release Id */
+            release_id?: string | null;
+            /** Release Tag */
+            release_tag?: string | null;
+            /** Release Title */
+            release_title?: string | null;
+            /**
+             * Scanned At
+             * Format: date-time
+             */
+            scanned_at: string;
+            /** Source Tag */
+            source_tag?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** LibraryArtist */
+        LibraryArtist: {
+            /** Albums */
+            albums: number;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Other Source */
+            other_source: number;
+        };
+        /** LibraryListing */
+        LibraryListing: {
+            /** Albums */
+            albums: components["schemas"]["LibraryAlbum"][];
+            /** Scanned At */
+            scanned_at?: string | null;
+            /** Total */
+            total: number;
+        };
+        /** LibraryScanReport */
+        LibraryScanReport: {
+            /**
+             * Albums Seen
+             * @default 0
+             */
+            albums_seen: number;
+            /**
+             * Albums Total
+             * @default 0
+             */
+            albums_total: number;
+            /** Error */
+            error?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /** @default idle */
+            state: components["schemas"]["State"];
+            /**
+             * Unreadable
+             * @default 0
+             */
+            unreadable: number;
+        };
         /**
          * LidarrAlbum
          * @description The Lidarr album a match belongs to, so the user can pick any of its releases.
@@ -1124,6 +1311,38 @@ export interface components {
             started_at?: string | null;
             /** @default idle */
             state: components["schemas"]["State"];
+        };
+        /** QueueRequest */
+        QueueRequest: {
+            /**
+             * Album Ids
+             * @description Lidarr album IDs to queue. Leave out to queue the filter.
+             */
+            album_ids?: number[] | null;
+            /** Artist Id */
+            artist_id?: number | null;
+            /**
+             * Matching
+             * @description Queue every album matching the filters below. Guards against queueing the whole library by accident.
+             * @default false
+             */
+            matching: boolean;
+            /** Other Source */
+            other_source?: boolean | null;
+            /** Q */
+            q?: string | null;
+        };
+        /** QueueResult */
+        QueueResult: {
+            /** Added */
+            added: number;
+            /** Already Open */
+            already_open: number;
+            /**
+             * Kept Decision
+             * @description Albums already tagged or skipped, left as they were.
+             */
+            kept_decision: number;
         };
         /** Selection */
         Selection: {
@@ -1441,6 +1660,38 @@ export interface operations {
             };
         };
     };
+    next_item_api_inbox_next_get: {
+        parameters: {
+            query?: {
+                /** @description The item being left. */
+                after?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItemOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_item_api_inbox__item_id__get: {
         parameters: {
             query?: never;
@@ -1552,6 +1803,155 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_albums_api_library_get: {
+        parameters: {
+            query?: {
+                artist_id?: number | null;
+                /** @description Part of an artist or album name. */
+                q?: string | null;
+                /** @description true for albums tagged from a source other than MusicBrainz, false for the rest. */
+                other_source?: boolean | null;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryListing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_artists_api_library_artists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryArtist"][];
+                };
+            };
+        };
+    };
+    queue_albums_api_library_queue_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueueRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueResult"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    scan_status_api_library_scan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryScanReport"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    start_scan_api_library_scan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryScanReport"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

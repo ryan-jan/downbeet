@@ -30,6 +30,8 @@ class InboxSource(StrEnum):
     FOLDER = "folder"
     WEBHOOK = "webhook"
     MANUAL = "manual"
+    # An album Lidarr has matched, queued from the library to be tagged again (#19).
+    LIBRARY = "library"
 
 
 # Sources that mean Lidarr knows the folder, so a Lidarr scan can tell when it's been matched.
@@ -81,6 +83,20 @@ def _row(row: sqlite3.Row) -> InboxItem:
     data = dict(row)
     data["sources"] = json.loads(data["sources"])
     return InboxItem.model_validate(data)
+
+
+def pass_order(item: InboxItem) -> tuple[bool, str, str, str, int]:
+    """Artist then album, so a pass through the inbox goes down the library in order.
+
+    Items with no artist, such as watched folders Lidarr hasn't seen, come last by folder.
+    """
+    return (
+        item.artist_name is None,
+        (item.artist_name or "").casefold(),
+        (item.album_title or "").casefold(),
+        item.folder,
+        item.id,
+    )
 
 
 class InboxRepository:
@@ -172,7 +188,23 @@ class InboxRepository:
                     wanted,
                 ).fetchall()
         items = [_row(r) for r in rows]
-        return [i for i in items if source is None or source in i.sources]
+        return sorted((i for i in items if source is None or source in i.sources), key=pass_order)
+
+    def next_open(self, after: int | None = None) -> InboxItem | None:
+        """The open item after `after` in pass order, wrapping round, or the first one.
+
+        With no `after`, that's where a pass left off, because tagged and skipped items leave the
+        open set. `after` needn't be open itself, such as an item that was just tagged.
+        """
+        items = self.find(OPEN_STATES)
+        if after is None:
+            return items[0] if items else None
+        try:
+            current = pass_order(self.get(after))
+        except InboxItemNotFound:
+            return items[0] if items else None
+        others = [i for i in items if i.id != after]
+        return next((i for i in others if pass_order(i) > current), others[0] if others else None)
 
     def set_state(self, item_id: int, state: InboxState) -> InboxItem:
         with self._db.write() as conn:
@@ -190,6 +222,8 @@ class InboxRepository:
         matched = []
         for item in self.find(states=(InboxState.NEW, InboxState.IN_PROGRESS)):
             from_lidarr = any(s in LIDARR_SOURCES for s in item.sources)
-            if from_lidarr and item.folder not in still_unmatched:
+            # Albums queued from the library are matched on purpose, to be tagged again.
+            queued = InboxSource.LIBRARY in item.sources
+            if from_lidarr and not queued and item.folder not in still_unmatched:
                 matched.append(self.set_state(item.id, InboxState.MATCHED))
         return matched

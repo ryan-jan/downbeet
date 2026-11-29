@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Loader2Icon } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import type { Candidate, InboxItem, TaggingJob } from '@/api/client'
@@ -173,14 +173,13 @@ function Album({ item }: { item: InboxItem }) {
     }
   }, [applied?.state, applied?.error, item.id, queryClient])
 
-  const openItems = useQuery({
-    queryKey: ['inbox', 'open', null],
-    queryFn: () => unwrap(api.GET('/api/inbox', { params: { query: { state: 'open' } } })),
+  // The next open album in pass order (artist, then album), from the server.
+  const next = useQuery({
+    queryKey: ['inbox', 'next', item.id],
+    queryFn: () =>
+      unwrap(api.GET('/api/inbox/next', { params: { query: { after: item.id } } })),
   })
-  const nextItem = useMemo(() => {
-    const others = (openItems.data ?? []).filter((i) => i.id !== item.id)
-    return others.find((i) => i.id > item.id) ?? others[0]
-  }, [openItems.data, item.id])
+  const nextItem = next.data ?? undefined
 
   const skip = useMutation({
     mutationFn: () =>

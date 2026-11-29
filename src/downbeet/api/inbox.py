@@ -131,6 +131,19 @@ def _basic_password(header: str | None) -> str | None:
     return decoded.partition(":")[2] or None
 
 
+@router.get("/next")
+def next_item(
+    request: Request,
+    after: Annotated[int | None, Query(description="The item being left.")] = None,
+) -> InboxItemOut | None:
+    """The next open item in pass order (artist, then album), wrapping round. Null when none.
+
+    Without `after`, the first open item, which is where a pass left off.
+    """
+    item = _repo(request).next_open(after)
+    return _out(request, item) if item else None
+
+
 @router.get("/{item_id}", responses={404: {}})
 def get_item(request: Request, item_id: int) -> InboxItemOut:
     try:

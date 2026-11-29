@@ -12,16 +12,19 @@ from downbeet import __version__, metadata
 from downbeet.api import backfill as backfill_api
 from downbeet.api import health
 from downbeet.api import inbox as inbox_api
+from downbeet.api import library as library_api
 from downbeet.api import mappings as mappings_api
 from downbeet.api import proposals as proposals_api
 from downbeet.api import tagging as tagging_api
 from downbeet.backfill import Backfill, backfill_runner
 from downbeet.handoff import LidarrHandoff
 from downbeet.inbox import FolderWatcher, InboxFeed, mark_from_tagging
+from downbeet.library import LibraryScan, library_scan_runner
 from downbeet.lidarr import LidarrClient, PathMapper, RefreshTrigger
 from downbeet.proposals import Proposer, proposer_runner
 from downbeet.settings import Settings
 from downbeet.store import Database, InboxRepository, MappingRepository, ProposalRepository
+from downbeet.store.library import LibraryRepository
 from downbeet.tagging import worker as tagging_worker
 from downbeet.tagging.service import JobState, TaggingJob, TaggingService
 from downbeet.tagging.supervisor import WorkerInit, WorkerSupervisor
@@ -54,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.mappings = MappingRepository(db)
         app.state.proposals = ProposalRepository(db)
         app.state.inbox = InboxRepository(db)
+        app.state.library = LibraryRepository(db)
         app.state.upstream = metadata.UpstreamClient(
             str(settings.metadata_upstream_url),
             settings.metadata_upstream_timeout,
@@ -67,6 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.refresh = None
         app.state.backfill = None
         app.state.propose = None
+        app.state.library_scan = None
         if settings.lidarr_url is not None and settings.lidarr_api_key is not None:
             app.state.lidarr = LidarrClient(
                 str(settings.lidarr_url), settings.lidarr_api_key, settings.lidarr_timeout
@@ -75,6 +80,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.refresh.start()
             app.state.backfill = backfill_runner(
                 Backfill(app.state.lidarr, app.state.mappings, app.state.paths, app.state.refresh)
+            )
+            app.state.library_scan = library_scan_runner(
+                LibraryScan(app.state.lidarr, app.state.library, app.state.paths)
             )
             # The scan that makes proposals also fills the inbox with what Lidarr can't match.
             app.state.propose = proposer_runner(
@@ -160,7 +168,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if app.state.tagging is not None:
                 await app.state.tagging.stop()
                 await app.state.tagging_worker.stop()
-            for job_runner in (app.state.backfill, app.state.propose):
+            for job_runner in (app.state.backfill, app.state.propose, app.state.library_scan):
                 if job_runner is not None:
                     await job_runner.stop()
             if app.state.refresh is not None:
@@ -177,6 +185,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(backfill_api.router)
     app.include_router(proposals_api.router)
     app.include_router(inbox_api.router)
+    app.include_router(library_api.router)
     app.include_router(tagging_api.router)
     # Last, so every API route above keeps priority over the UI's fallback.
     mount_ui(app)

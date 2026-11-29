@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { FolderPlusIcon, InboxIcon, RotateCcwIcon, SkipForwardIcon } from 'lucide-react'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { FolderPlusIcon, InboxIcon, PlayIcon, RotateCcwIcon, SkipForwardIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -38,7 +38,7 @@ import {
 import { shortFolder } from '@/lib/compare'
 
 const STATES = ['open', 'new', 'in_progress', 'tagged', 'skipped', 'matched', 'all'] as const
-const SOURCES = ['lidarr-unmatched', 'proposal', 'folder', 'webhook', 'manual'] as const
+const SOURCES = ['lidarr-unmatched', 'proposal', 'folder', 'webhook', 'manual', 'library'] as const
 type StateFilter = (typeof STATES)[number]
 
 const STATE_LABELS: Record<StateFilter, string> = {
@@ -119,6 +119,7 @@ function InboxPage() {
           </SelectContent>
         </Select>
         <AddFolderDialog />
+        <ContinueButton />
       </div>
 
       {error ? (
@@ -132,7 +133,10 @@ function InboxPage() {
       ) : !data?.length ? (
         <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed py-16 text-center text-muted-foreground">
           <InboxIcon className="size-8" />
-          <p>Nothing here. Albums Lidarr can't match show up after a Lidarr scan.</p>
+          <p>
+            Nothing here. Albums Lidarr can't match show up after a Lidarr scan, and you can queue
+            any album from the <Link to="/library" className="underline">library</Link>.
+          </p>
         </div>
       ) : (
         <InboxTable items={data} />
@@ -217,6 +221,22 @@ function InboxTable({ items }: { items: InboxItem[] }) {
         </TableBody>
       </Table>
     </div>
+  )
+}
+
+/** Opens the first open item in pass order, which is where the last pass left off. */
+function ContinueButton() {
+  const navigate = useNavigate()
+  const next = useQuery({
+    queryKey: ['inbox', 'next', null],
+    queryFn: () => unwrap(api.GET('/api/inbox/next')),
+  })
+  if (!next.data) return null
+  const item = next.data
+  return (
+    <Button onClick={() => navigate({ to: '/albums/$itemId', params: { itemId: String(item.id) } })}>
+      <PlayIcon /> Continue
+    </Button>
   )
 }
 

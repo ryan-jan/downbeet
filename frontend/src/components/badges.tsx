@@ -8,6 +8,7 @@ const SOURCE_LABELS: Record<InboxSource, string> = {
   folder: 'Watched folder',
   webhook: 'Lidarr webhook',
   manual: 'Added by hand',
+  library: 'From the library',
 }
 
 export function SourceBadge({ source }: { source: InboxSource }) {

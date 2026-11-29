@@ -932,7 +932,8 @@
           "proposal",
           "folder",
           "webhook",
-          "manual"
+          "manual",
+          "library"
         ],
         "title": "InboxSource",
         "type": "string"
@@ -966,6 +967,268 @@
         ],
         "title": "JobState",
         "type": "string"
+      },
+      "LibraryAlbum": {
+        "properties": {
+          "album_id": {
+            "title": "Album Id",
+            "type": "string"
+          },
+          "artist_id": {
+            "title": "Artist Id",
+            "type": "string"
+          },
+          "artist_name": {
+            "title": "Artist Name",
+            "type": "string"
+          },
+          "file_count": {
+            "title": "File Count",
+            "type": "integer"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          },
+          "inbox_item_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inbox Item Id"
+          },
+          "inbox_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lidarr_album_id": {
+            "title": "Lidarr Album Id",
+            "type": "integer"
+          },
+          "lidarr_artist_id": {
+            "title": "Lidarr Artist Id",
+            "type": "integer"
+          },
+          "lidarr_folder": {
+            "title": "Lidarr Folder",
+            "type": "string"
+          },
+          "other_source": {
+            "readOnly": true,
+            "title": "Other Source",
+            "type": "boolean"
+          },
+          "read_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Error"
+          },
+          "release_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Id"
+          },
+          "release_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Tag"
+          },
+          "release_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Title"
+          },
+          "scanned_at": {
+            "format": "date-time",
+            "title": "Scanned At",
+            "type": "string"
+          },
+          "source_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Tag"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lidarr_album_id",
+          "lidarr_artist_id",
+          "artist_name",
+          "artist_id",
+          "title",
+          "album_id",
+          "file_count",
+          "lidarr_folder",
+          "folder",
+          "scanned_at",
+          "other_source"
+        ],
+        "title": "LibraryAlbum",
+        "type": "object"
+      },
+      "LibraryArtist": {
+        "properties": {
+          "albums": {
+            "title": "Albums",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "other_source": {
+            "title": "Other Source",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "albums",
+          "other_source"
+        ],
+        "title": "LibraryArtist",
+        "type": "object"
+      },
+      "LibraryListing": {
+        "properties": {
+          "albums": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryAlbum"
+            },
+            "title": "Albums",
+            "type": "array"
+          },
+          "scanned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scanned At"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "albums"
+        ],
+        "title": "LibraryListing",
+        "type": "object"
+      },
+      "LibraryScanReport": {
+        "properties": {
+          "albums_seen": {
+            "default": 0,
+            "title": "Albums Seen",
+            "type": "integer"
+          },
+          "albums_total": {
+            "default": 0,
+            "title": "Albums Total",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State",
+            "default": "idle"
+          },
+          "unreadable": {
+            "default": 0,
+            "title": "Unreadable",
+            "type": "integer"
+          }
+        },
+        "title": "LibraryScanReport",
+        "type": "object"
       },
       "LidarrAlbum": {
         "description": "The Lidarr album a match belongs to, so the user can pick any of its releases.",
@@ -1665,6 +1928,90 @@
         "title": "ProposeReport",
         "type": "object"
       },
+      "QueueRequest": {
+        "properties": {
+          "album_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lidarr album IDs to queue. Leave out to queue the filter.",
+            "title": "Album Ids"
+          },
+          "artist_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artist Id"
+          },
+          "matching": {
+            "default": false,
+            "description": "Queue every album matching the filters below. Guards against queueing the whole library by accident.",
+            "title": "Matching",
+            "type": "boolean"
+          },
+          "other_source": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Source"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q"
+          }
+        },
+        "title": "QueueRequest",
+        "type": "object"
+      },
+      "QueueResult": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "already_open": {
+            "title": "Already Open",
+            "type": "integer"
+          },
+          "kept_decision": {
+            "description": "Albums already tagged or skipped, left as they were.",
+            "title": "Kept Decision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "already_open",
+          "kept_decision"
+        ],
+        "title": "QueueResult",
+        "type": "object"
+      },
       "Selection": {
         "properties": {
           "all": {
@@ -2257,6 +2604,66 @@
         ]
       }
     },
+    "/api/inbox/next": {
+      "get": {
+        "description": "The next open item in pass order (artist, then album), wrapping round. Null when none.\n\nWithout `after`, the first open item, which is where a pass left off.",
+        "operationId": "next_item_api_inbox_next_get",
+        "parameters": [
+          {
+            "description": "The item being left.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The item being left.",
+              "title": "After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/InboxItemOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Next Item Api Inbox Next Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Next Item",
+        "tags": [
+          "inbox"
+        ]
+      }
+    },
     "/api/inbox/{item_id}": {
       "get": {
         "operationId": "get_item_api_inbox__item_id__get",
@@ -2390,6 +2797,225 @@
         "summary": "Skip Item",
         "tags": [
           "inbox"
+        ]
+      }
+    },
+    "/api/library": {
+      "get": {
+        "description": "Albums from the last library scan, by artist then title. Reads no files and asks no one.",
+        "operationId": "list_albums_api_library_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "artist_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artist Id"
+            }
+          },
+          {
+            "description": "Part of an artist or album name.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of an artist or album name.",
+              "title": "Q"
+            }
+          },
+          {
+            "description": "true for albums tagged from a source other than MusicBrainz, false for the rest.",
+            "in": "query",
+            "name": "other_source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true for albums tagged from a source other than MusicBrainz, false for the rest.",
+              "title": "Other Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryListing"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Albums",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/library/artists": {
+      "get": {
+        "operationId": "list_artists_api_library_artists_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LibraryArtist"
+                  },
+                  "title": "Response List Artists Api Library Artists Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Artists",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/library/queue": {
+      "post": {
+        "description": "Put albums in the inbox to be tagged again. Nothing is looked up until one is opened.",
+        "operationId": "queue_albums_api_library_queue_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Queue Albums",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/library/scan": {
+      "get": {
+        "operationId": "scan_status_api_library_scan_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryScanReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Scan Status",
+        "tags": [
+          "library"
+        ]
+      },
+      "post": {
+        "description": "Rebuild the index from Lidarr, reading one file of each album for its release ID.",
+        "operationId": "start_scan_api_library_scan_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryScanReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Start Scan",
+        "tags": [
+          "library"
         ]
       }
     },

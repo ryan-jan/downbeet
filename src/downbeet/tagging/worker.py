@@ -34,6 +34,7 @@ from downbeet.tagging.models import (
     PreviewResult,
     TrackChange,
 )
+from downbeet.tags import source_release_field
 
 # Settings Downbeet forces, whatever the user's beets config says. beets is a tagger here: Lidarr
 # owns paths, and there's no library to resume against or deduplicate in.
@@ -382,25 +383,6 @@ def match_musicbrainz(
     return MatchResult(source=source, album_id=album_id, matches=unique)
 
 
-def _source_field(source: str) -> str:
-    """Registers the tag that keeps the other source's release ID, and names its attribute."""
-    import mediafile
-
-    tag = f"{source.upper()}_RELEASE_ID"
-    name = tag.lower()
-    if name not in mediafile.MediaFile.__dict__:
-        mediafile.MediaFile.add_field(
-            name,
-            mediafile.MediaField(
-                mediafile.MP3DescStorageStyle(tag),
-                mediafile.MP4StorageStyle(f"----:com.apple.iTunes:{tag}"),
-                mediafile.StorageStyle(tag),
-                mediafile.ASFStorageStyle(tag),
-            ),
-        )
-    return name
-
-
 def _pair_tracks(match: Any, release: Any) -> dict[bytes, Any]:
     """Each file's MusicBrainz track, by position on the album. Refuses anything doubtful."""
     if match.extra_items or match.extra_tracks:
@@ -428,7 +410,7 @@ def _write_musicbrainz_ids(
 ) -> str:
     import mediafile
 
-    field = _source_field(source)
+    field = source_release_field(source)
     for item in items:
         track = paired[item.path]
         item.mb_albumid = release.album_id

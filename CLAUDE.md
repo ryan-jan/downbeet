@@ -96,7 +96,8 @@ src/downbeet/
     db.py       connections, write transactions (BEGIN IMMEDIATE) and versioned migrations
     mappings.py source ID -> Lidarr release mappings, their rules and the change log
     proposals.py proposals waiting for review. A rejected one is never proposed again
-    inbox.py    inbox items. One folder is one item, with every source that found it
+    inbox.py    inbox items. One folder is one item, with every source that found it. Pass order
+    library.py  the library index the scan replaces, listed and filtered without Lidarr
   lidarr/       Lidarr's v1 API, optional (on when DOWNBEET_LIDARR_URL is set). Never its database
     client.py   async client. Errors name the method and path only, never the API key
     models.py   pydantic models with only the fields Downbeet uses
@@ -107,6 +108,8 @@ src/downbeet/
   jobs.py       JobRunner and run_reporting, shared by the backfill and the proposal scan
   inbox.py      fills the inbox: InboxFeed (Lidarr scan, rejected proposals, webhook), FolderWatcher
   folders.py    check_folder against the tagging roots, shared by tagging and the inbox
+  library.py    library scan (Lidarr albums with files, one file read each) and queueing to the inbox
+  tags.py       custom tags such as DISCOGS_RELEASE_ID, readable without beets
   handoff.py    after an apply, refreshes Lidarr or records a bridge mapping. Lidarr's view of matches
   tagging/      beets as a tagger (ADR 0001), optional (on when DOWNBEET_BEETS_CONFIG_DIR is set)
     worker.py   runs in the worker process: init, preview (tag_album), match_musicbrainz (ADR 0002),
@@ -120,7 +123,8 @@ src/downbeet/
     backfill.py /api/backfill, which starts a backfill in the server and reports on it
     proposals.py /api/proposals: scan, list, accept and reject
     tagging.py  /api/tagging: preview, match, apply, jobs and their SSE events, status
-    inbox.py    /api/inbox: list, add, skip, reopen, and the Lidarr webhook
+    inbox.py    /api/inbox: list, next, add, skip, reopen, and the Lidarr webhook
+    library.py  /api/library: list, artists, scan, queue
 tests/
   conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)

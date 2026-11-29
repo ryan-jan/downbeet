@@ -219,7 +219,9 @@ set `embedart: remove_art_file: yes`.
 The inbox lists albums waiting to be tagged, in the browser UI and at `GET /api/inbox`. Open an album
 from it to search for candidates, compare them with your files, and apply one. Keyboard shortcuts
 work like beets' prompts: `j` and `k` choose a candidate, `a` applies it, `/` searches by release ID,
-`s` skips the album and `n` moves to the next one. One folder is one item, whichever of these found it.
+`s` skips the album and `n` moves to the next open one. The inbox is in artist then album order, and
+"Continue" opens the first open album, which is where you left off. One folder is one item,
+whichever of these found it.
 
 A Discogs candidate needs one more decision before it can be applied, which ADR 0002 explains.
 Downbeet looks for the MusicBrainz release that's the same pressing, first through the release's
@@ -251,10 +253,29 @@ they are, and Downbeet records a mapping for the bridge and refreshes the artist
   the useful ones, since they're downloads Lidarr couldn't match. Downbeet redacts the secret from its
   logs.
 * **By hand,** with `POST /api/inbox` and a folder inside a tagging root.
+* **The library,** for tagging albums Lidarr has already matched again, for example to move them onto
+  Discogs pressings. See below.
 
 Skipping an item (`POST /api/inbox/{id}/skip`) keeps it out of the inbox for good, and reopening it
 (`POST /api/inbox/{id}/reopen`) brings it back. Starting a candidate search for an item's folder
 marks it in progress, and applying a candidate marks it tagged.
+
+## 8. A pass through the library
+
+The library page lists every album Lidarr has files for, with the release ID its files carry. It
+reads from an index, so listing it never touches Lidarr or your files. "Scan library" (or
+`POST /api/library/scan`) rebuilds the index. It asks Lidarr for its albums and files and reads one
+file of each album, so it takes a while on a large library. Run it again after big changes.
+
+Filter by artist, by name, or by whether an album was tagged from a source other than MusicBrainz.
+"Not from another source yet" finds the albums a move to Discogs hasn't reached. Queue one album, or
+every album matching the filters, and they go into the inbox in artist and album order. Queueing
+asks no metadata source anything. Candidates are only searched when you open an album, because
+Discogs allows about 60 requests a minute. An album you've already tagged or skipped stays as it is,
+however often it's queued again.
+
+The tagging worker only reads audio files directly inside an album's folder, so albums split into
+disc subfolders can be listed and queued but not yet tagged.
 
 ## Rolling back
 

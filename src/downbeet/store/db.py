@@ -84,6 +84,28 @@ MIGRATIONS: tuple[str, ...] = (
     );
     CREATE INDEX inbox_items_state ON inbox_items (state);
     """,
+    """
+    CREATE TABLE library_albums (
+        lidarr_album_id     INTEGER PRIMARY KEY,
+        lidarr_artist_id    INTEGER NOT NULL,
+        artist_name         TEXT NOT NULL,
+        artist_id           TEXT NOT NULL,
+        title               TEXT NOT NULL,
+        album_id            TEXT NOT NULL,
+        release_id          TEXT,
+        release_title       TEXT,
+        file_count          INTEGER NOT NULL,
+        lidarr_folder       TEXT NOT NULL,
+        folder              TEXT NOT NULL,
+        release_tag         TEXT,
+        source_tag          TEXT,
+        other_source        INTEGER NOT NULL,
+        read_error          TEXT,
+        scanned_at          TEXT NOT NULL
+    );
+    CREATE INDEX library_albums_order
+        ON library_albums (artist_name COLLATE NOCASE, title COLLATE NOCASE);
+    """,
 )
 
 

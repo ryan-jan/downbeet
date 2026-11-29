@@ -26,6 +26,13 @@ function Layout() {
             >
               Inbox
             </Link>
+            <Link
+              to="/library"
+              className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
+              activeProps={{ className: 'bg-muted text-foreground' }}
+            >
+              Library
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <HealthIndicator />
