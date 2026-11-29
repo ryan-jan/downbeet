@@ -8,8 +8,9 @@ Downbeet works on its own as a front end for beets. It can also sit beside
 [Lidarr](https://lidarr.audio) and teach it about the releases you chose, so the two stop
 disagreeing about your library.
 
-> **Status:** design stage. Nothing here runs yet. This README is the design, and issues track the
-> work as it starts.
+> **Status:** design stage. Only the project skeleton runs so far, a server with a health check
+> and nothing else. This README is the design, and issues track the work as it starts.
+> [`CLAUDE.md`](CLAUDE.md) explains how to run, test and lint the code.
 
 ## Why
 

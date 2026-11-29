@@ -1,0 +1,54 @@
+[project]
+name = "downbeet"
+version = "0.1.0"
+description = "A web UI for tagging music with beets, with an optional bridge to Lidarr"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# Matches beets, which Downbeet will depend on.
+requires-python = ">=3.11.5,<3.16"
+dependencies = [
+    "fastapi>=0.165.0",
+    "platformdirs>=4.14.9",
+    "pydantic-settings>=2.16.3",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+downbeet = "downbeet.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PTH", "S", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = ["--strict-markers", "--strict-config"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+]

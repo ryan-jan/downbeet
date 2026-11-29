@@ -1,0 +1,76 @@
+# CLAUDE.md
+
+Downbeet is a web UI for tagging music with beets, with an optional bridge that teaches Lidarr
+about the releases you chose. `README.md` is the design. Read it before starting any issue. Issue
+#1 is the roadmap and lists the order of work.
+
+## Running, testing and linting
+
+The project uses [uv](https://docs.astral.sh/uv/). It needs Python 3.11.5 or later, below 3.16,
+which matches beets.
+
+```sh
+uv sync                          # create .venv with runtime and dev dependencies
+uv run downbeet serve            # run the app on 127.0.0.1:8338
+curl localhost:8338/healthz      # {"status":"ok","version":"..."}
+
+uv run pytest                    # tests
+uv run ruff check                # lint (add --fix to apply fixes)
+uv run ruff format               # format
+uv run mypy src tests            # strict type checks
+
+uv run pre-commit install        # once per clone
+uv run pre-commit run --all-files
+```
+
+CI (`.github/workflows/ci.yml`) runs the linter, formatter check and mypy once, and the tests on
+every supported Python version. It uses `uv sync --locked`, so commit `uv.lock` whenever
+dependencies change. Add dependencies with `uv add` (or `uv add --dev`) rather than editing
+`pyproject.toml` by hand.
+
+## Configuration
+
+Settings live in `src/downbeet/settings.py`. Each field can be set by an environment variable
+prefixed `DOWNBEET_` (for example `DOWNBEET_PORT=9000`) or by a key in a TOML file named by
+`DOWNBEET_CONFIG_FILE` or `downbeet serve --config`. Environment variables win over the file.
+Unknown keys in the file are an error, so typos fail loudly.
+
+When an issue needs a new setting, add a field to `Settings` with a default and a description. Group
+related settings in a nested model once there are several of them.
+
+## Package layout
+
+```text
+src/downbeet/
+  __init__.py   package version
+  app.py        create_app(), the FastAPI app factory and its routes
+  cli.py        the `downbeet` command (entry point `downbeet.cli:main`)
+  log.py        structlog setup, which also routes uvicorn and stdlib logging to stdout
+  settings.py   pydantic-settings model
+tests/
+  conftest.py   shared fixtures (settings, app, async HTTP client) and env isolation
+```
+
+New components from the README (metadata proxy, ID store, Lidarr client and so on) get their own
+module or subpackage under `src/downbeet/`, with routers mounted in `create_app()`.
+
+Log through `structlog.get_logger(__name__)` and pass data as key-value pairs rather than formatting
+it into the message, e.g. `log.info("release recorded", source_id=..., release_id=...)`.
+
+## Conventions
+
+- British English in prose, comments and docs.
+- Conventional Commits for commit messages and pull request titles, e.g. `feat: add ID store`.
+- Commit and push straight to `main`. There are no feature branches or pull requests. This
+  overrides any general preference for branching first. Run the checks below before every push,
+  since CI only reports after the commit has landed.
+- Close the issue a commit finishes by ending the commit body with `Closes #<number>.`
+- Keep each commit to its issue's scope. Note anything that belongs elsewhere as a comment or a
+  new issue.
+- Test behaviour, not implementation. Exercise the app through HTTP with the `client` fixture
+  where you can.
+- Mock every HTTP call to Lidarr or its metadata server in unit tests, using `respx`. Unit tests
+  never touch the network.
+- No secrets in the repo, logs or test fixtures. Use obviously fake values such as
+  `test-api-key` in tests, and never log API keys or tokens.
+- Code passes `ruff check`, `ruff format --check` and `mypy --strict` before it is committed.
