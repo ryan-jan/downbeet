@@ -44,12 +44,17 @@ related settings in a nested model once there are several of them.
 src/downbeet/
   __init__.py   package version
   app.py        create_app(), the FastAPI app factory and its routes
-  cli.py        the `downbeet` command (entry point `downbeet.cli:main`)
+  cli.py        the `downbeet` command. `mappings` is an HTTP client of /api/mappings, never the DB
   log.py        structlog setup, which also routes uvicorn and stdlib logging to stdout
   settings.py   pydantic-settings model
   metadata/     Lidarr's metadata API under /metadata
     proxy.py    the six routes Lidarr calls
     upstream.py pooled httpx client for the upstream metadata server, created in the app lifespan
+  store/        Downbeet's SQLite database in the data directory
+    db.py       connections, write transactions (BEGIN IMMEDIATE) and versioned migrations
+    mappings.py source ID -> Lidarr release mappings, their rules and the change log
+  api/          Downbeet's own HTTP API (admin endpoints, unauthenticated until #15)
+    mappings.py /api/mappings
 tests/
   conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)
@@ -59,6 +64,9 @@ docs/spikes/    spike write-ups
 
 New components from the README (metadata proxy, ID store, Lidarr client and so on) get their own
 module or subpackage under `src/downbeet/`, with routers mounted in `create_app()`.
+
+Schema changes are new entries appended to `MIGRATIONS` in `store/db.py`. Never edit a released
+entry. Migrations run when the app starts and when a CLI command opens the database.
 
 Log through `structlog.get_logger(__name__)` and pass data as key-value pairs rather than formatting
 it into the message, e.g. `log.info("release recorded", source_id=..., release_id=...)`.

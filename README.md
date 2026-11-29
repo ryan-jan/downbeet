@@ -147,7 +147,9 @@ directory, and the server Lidarr normally talks to is
 
 - **One source ID maps to exactly one release.** Lidarr's lookup by old ID expects a single match.
   If two releases share one, it throws and aborts the whole import task, not just that album. The
-  ID store enforces this, and the proxy refuses to add an ID to more than one release.
+  ID store enforces this, and the proxy refuses to add an ID to more than one release. Lidarr finds
+  old IDs with an unescaped SQL `LIKE`, so uniqueness ignores ASCII case, and IDs can't contain
+  `"`, `%`, `_`, backslashes or control characters.
 - **Talk to Lidarr through its API only.** Never read or write Lidarr's database. Lidarr keeps it in
   SQLite's WAL mode, and an outside reader can lose Lidarr's writes.
 - **Lidarr owns paths when the bridge is on.** beets runs with `move` and `copy` off and only writes

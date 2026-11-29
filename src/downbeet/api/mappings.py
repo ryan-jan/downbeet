@@ -1,0 +1,94 @@
+"""Admin endpoints for release mappings.
+
+The handlers are plain functions, so FastAPI runs them in its thread pool and SQLite never blocks
+the event loop.
+"""
+
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from starlette.status import (
+    HTTP_200_OK,
+    HTTP_201_CREATED,
+    HTTP_404_NOT_FOUND,
+    HTTP_409_CONFLICT,
+    HTTP_422_UNPROCESSABLE_CONTENT,
+)
+
+from downbeet.store import (
+    InvalidMapping,
+    Mapping,
+    MappingConflict,
+    MappingNotFound,
+    MappingRepository,
+    NewMapping,
+)
+
+router = APIRouter(prefix="/api/mappings", tags=["mappings"])
+
+
+class Conflict(BaseModel):
+    detail: str
+    existing: Mapping
+
+
+def _repo(request: Request) -> MappingRepository:
+    repo: MappingRepository = request.app.state.mappings
+    return repo
+
+
+@router.get("")
+def list_mappings(
+    request: Request,
+    album_id: str | None = None,
+    artist_id: str | None = None,
+    release_id: str | None = None,
+    source: str | None = None,
+) -> list[Mapping]:
+    return _repo(request).find(
+        album_id=album_id, artist_id=artist_id, release_id=release_id, source=source
+    )
+
+
+@router.get("/{source_id:path}", responses={404: {}})
+def get_mapping(request: Request, source_id: str) -> Mapping:
+    mapping = _repo(request).get(source_id)
+    if mapping is None:
+        raise HTTPException(HTTP_404_NOT_FOUND, str(MappingNotFound(source_id)))
+    return mapping
+
+
+@router.post(
+    "",
+    status_code=HTTP_201_CREATED,
+    response_model=Mapping,
+    responses={200: {"description": "Already recorded"}, 409: {"model": Conflict}, 422: {}},
+)
+def add_mapping(
+    request: Request,
+    response: Response,
+    new: NewMapping,
+    replace: Annotated[bool, Query(description="Move an existing source ID")] = False,
+) -> Mapping | JSONResponse:
+    try:
+        mapping, changed = _repo(request).add(new, replace=replace)
+    except MappingConflict as exc:
+        return JSONResponse(
+            Conflict(detail=str(exc), existing=exc.existing).model_dump(mode="json"),
+            status_code=HTTP_409_CONFLICT,
+        )
+    except InvalidMapping as exc:
+        raise HTTPException(HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    if not changed:
+        response.status_code = HTTP_200_OK
+    return mapping
+
+
+@router.delete("/{source_id:path}", responses={404: {}})
+def delete_mapping(request: Request, source_id: str) -> Mapping:
+    try:
+        return _repo(request).delete(source_id)
+    except MappingNotFound as exc:
+        raise HTTPException(HTTP_404_NOT_FOUND, str(exc)) from exc

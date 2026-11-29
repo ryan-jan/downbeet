@@ -56,6 +56,10 @@ class Settings(BaseSettings):
         default=30.0, gt=0, description="Seconds to wait for the metadata server."
     )
 
+    @property
+    def database_path(self) -> Path:
+        return self.data_dir / "downbeet.db"
+
     @classmethod
     def settings_customise_sources(
         cls,
