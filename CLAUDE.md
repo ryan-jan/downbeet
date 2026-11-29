@@ -24,9 +24,23 @@ uv run pre-commit run --all-files
 ```
 
 CI (`.github/workflows/ci.yml`) runs the linter, formatter check and mypy once, the tests on every
-supported Python version, and builds and smoke-tests the image. It uses `uv sync --locked`, so
-commit `uv.lock` whenever dependencies change. Add dependencies with `uv add` (or `uv add --dev`)
-rather than editing `pyproject.toml` by hand.
+supported Python version, and builds and smoke-tests the image. It runs on pull requests, and on
+pushes to `main` through the release workflow. It uses `uv sync --locked`, so commit `uv.lock`
+whenever dependencies change. Add dependencies with `uv add` (or `uv add --dev`) rather than
+editing `pyproject.toml` by hand.
+
+## Releases
+
+Releases are automatic, as in otterwiki-holt. Every push to `main` runs CI and then
+[semantic-release](https://semantic-release.gitbook.io) (`release.config.mjs`,
+`.github/workflows/release.yml`), which works out the next version from the Conventional Commits
+since the last tag. `feat` gives a minor release, `fix` a patch, and `docs`, `chore`, `ci`, `test`
+and `refactor` give no release. While Downbeet is 0.x, a breaking change also gives a minor release.
+
+A release sets the version in `pyproject.toml` and `uv.lock` with `uv version`, commits them as
+`chore(release): x.y.z [skip ci]`, tags `vx.y.z`, creates a GitHub release with notes, and publishes
+the image to `ghcr.io/ryan-jan/downbeet` as `x.y.z`, `x.y` and `latest`. Never change the version by
+hand. `package.json` holds the release tooling only, and the workflow runs it on Node 26.
 
 ## Configuration
 
