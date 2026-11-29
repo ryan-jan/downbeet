@@ -48,6 +48,12 @@ Downbeet uses beets as a tagger only, through its Python API in a worker process
 4. You choose one, or search again with a different query or a release ID.
 5. Downbeet applies it through beets' own import pipeline, so the plugins you've enabled (artwork,
    lyrics, genres and so on) run as they would in `beet import`, and the tags are written in place.
+6. When the choice came from Discogs or another source and MusicBrainz has the same pressing, you
+   confirm the matching MusicBrainz release, and Downbeet writes its IDs into the MusicBrainz tags.
+   You keep the metadata you chose, Lidarr matches natively, and other software keeps its
+   MusicBrainz links. The Discogs release goes in a `DISCOGS_RELEASE_ID` tag. Only pressings
+   MusicBrainz doesn't have keep the Discogs IDs and rely on the bridge
+   ([ADR 0002](docs/decisions/0002-write-musicbrainz-ids-with-another-source-s-metadata.md)).
 
 Your beets configuration, sources, plugins and tokens work as they do now. Your beets library
 doesn't come into it. Each tagging job gets a throwaway beets library that's deleted afterwards,
