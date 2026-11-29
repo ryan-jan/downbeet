@@ -1,6 +1,6 @@
 [project]
 name = "downbeet"
-version = "0.2.0"
+version = "0.3.0"
 description = "A web UI for tagging music with beets, with an optional bridge to Lidarr"
 readme = "README.md"
 license = "MIT"
