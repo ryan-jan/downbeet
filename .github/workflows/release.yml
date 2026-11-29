@@ -54,15 +54,24 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # github.sha is the commit that started the run, not semantic-release's version commit, which
+      # is what the checkout now holds and what the image is built from.
+      - if: steps.semrel.outputs.version
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - if: steps.semrel.outputs.version
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
+          # The semver tags add latest themselves.
           tags: |
             type=semver,pattern={{version}},value=${{ steps.semrel.outputs.version }}
             type=semver,pattern={{major}}.{{minor}},value=${{ steps.semrel.outputs.version }}
-            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.revision=${{ steps.head.outputs.sha }}
+          annotations: |
+            org.opencontainers.image.revision=${{ steps.head.outputs.sha }}
       - if: steps.semrel.outputs.version
         uses: docker/build-push-action@v7
         with:
@@ -71,5 +80,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
