@@ -42,12 +42,28 @@ def _get(obj: dict, key: str):  # type: ignore[no-untyped-def]
     return None
 
 
+def _load_extra() -> dict[str, list[dict]]:
+    """Album ID -> whole releases to add to it (#17)."""
+    try:
+        return json.loads(INJECT_FILE.read_text()).get("extra", {})
+    except FileNotFoundError:
+        return {}
+
+
 def _inject(body: bytes) -> tuple[bytes, list[str]]:
     rules = _load_rules()
-    if not rules:
+    extra = _load_extra()
+    if not rules and not extra:
         return body, []
     album = json.loads(body)
     changed = []
+    releases_key = _get(album, "releases") or "Releases"
+    for release in extra.get(album.get("id"), []):
+        album.setdefault(releases_key, []).append(release)
+        changed.append(f"+release {release['Id']}")
+        statuses = _get(album, "releasestatuses") or "releasestatuses"
+        if release["Status"] not in album.get(statuses, []):
+            album.setdefault(statuses, []).append(release["Status"])
     releases_key = _get(album, "releases")
     for release in album.get(releases_key, []) if releases_key else []:
         rid = release.get(_get(release, "id"))
