@@ -1,0 +1,211 @@
+[
+  {
+    "artistId": 1,
+    "foreignTrackId": "5fd92a7f-e826-4eb2-959b-a57760d54917",
+    "foreignRecordingId": "b5d7d380-f43a-4c1f-a5de-694150b093ac",
+    "trackFileId": 100,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 1,
+    "trackNumber": "1",
+    "title": "Mysterons",
+    "duration": 306200,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 222
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "22f7442b-db62-48c9-9cf7-2241697f7bbb",
+    "foreignRecordingId": "1234a7ae-2af2-4291-aa84-bd0bafe291a1",
+    "trackFileId": 101,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 2,
+    "trackNumber": "2",
+    "title": "Sour Times",
+    "duration": 254040,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 223
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "42967824-4913-44b0-8206-4f2108b7c6ff",
+    "foreignRecordingId": "e97f805a-ab48-4c52-855e-07049142113d",
+    "trackFileId": 102,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 3,
+    "trackNumber": "3",
+    "title": "Strangers",
+    "duration": 238000,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 224
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "26cecf75-e507-48d0-a642-09dc8eadd71e",
+    "foreignRecordingId": "c837f888-d471-4b07-bcbc-1b9f7406ec1a",
+    "trackFileId": 103,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 4,
+    "trackNumber": "4",
+    "title": "It Could Be Sweet",
+    "duration": 259959,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 225
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "b8f3b25d-3490-4942-b997-4fcb4764b0e6",
+    "foreignRecordingId": "9170054a-8a9b-4f33-b31f-4ed58347154a",
+    "trackFileId": 104,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 5,
+    "trackNumber": "5",
+    "title": "Wandering Star",
+    "duration": 296440,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 226
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "601f9b3e-27c4-4aca-a4da-afd1e3857258",
+    "foreignRecordingId": "46d6ebba-8d3f-4600-a2a3-9eab4713458d",
+    "trackFileId": 105,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 6,
+    "trackNumber": "6",
+    "title": "It's a Fire",
+    "duration": 227733,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 227
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "b4ca14d7-9dcd-46a3-a76e-7cdab2d1c819",
+    "foreignRecordingId": "977c23ba-10e0-4c03-a882-5896e58717ae",
+    "trackFileId": 106,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 7,
+    "trackNumber": "7",
+    "title": "Numb",
+    "duration": 237960,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 228
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "139a2d6d-891f-441e-9b13-11a7c04f1af2",
+    "foreignRecordingId": "8a49dba0-253a-4535-b87f-78bb035336ce",
+    "trackFileId": 107,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 8,
+    "trackNumber": "8",
+    "title": "Roads",
+    "duration": 309573,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 229
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "8ec2074e-af77-4e8e-a172-9478e1c98a39",
+    "foreignRecordingId": "c7baf0bc-77ed-454e-92a0-687f6b70d612",
+    "trackFileId": 108,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 9,
+    "trackNumber": "9",
+    "title": "Pedestal",
+    "duration": 221000,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 230
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "b1a94a4b-b162-4a41-b664-ed142e2334d7",
+    "foreignRecordingId": "5efc1689-a6e8-45d3-a481-774be58e8b59",
+    "trackFileId": 109,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 10,
+    "trackNumber": "10",
+    "title": "Biscuit",
+    "duration": 304093,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 231
+  },
+  {
+    "artistId": 1,
+    "foreignTrackId": "33e5c5a9-a717-483e-b163-bef8a6361085",
+    "foreignRecordingId": "145f5c43-0ac2-4886-8b09-63d0e92ded5d",
+    "trackFileId": 110,
+    "albumId": 2,
+    "explicit": false,
+    "absoluteTrackNumber": 11,
+    "trackNumber": "11",
+    "title": "Glory Box",
+    "duration": 306266,
+    "mediumNumber": 1,
+    "hasFile": true,
+    "ratings": {
+      "votes": 0,
+      "value": 0
+    },
+    "id": 232
+  }
+]

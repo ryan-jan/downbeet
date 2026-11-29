@@ -108,6 +108,13 @@ with any beets source, not only Discogs.
 | Webhook receiver | Takes Lidarr's import events and fills the inbox |
 | Backfill job | Reads the tags on files Lidarr has already matched and records their IDs |
 
+Downbeet talks to Lidarr when `DOWNBEET_LIDARR_URL` and `DOWNBEET_LIDARR_API_KEY` are set. After
+a mapping changes, it waits a few seconds (`DOWNBEET_REFRESH_DEBOUNCE_SECONDS`) to collect other
+changes, then asks Lidarr to refresh each affected artist, never every artist at once. `GET /healthz`
+warns when Lidarr can't be reached or isn't using Downbeet as its metadata source.
+`DOWNBEET_PATH_MAPPINGS` translates Lidarr's paths into Downbeet's when the two mount the library
+in different places, for example `{"/data/media/music": "/music"}`.
+
 The tagging service, the UI and the ID store make up standalone Downbeet. The proxy, webhook
 receiver and backfill job are the Lidarr bridge, and they're optional.
 

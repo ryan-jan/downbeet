@@ -54,8 +54,14 @@ src/downbeet/
   store/        Downbeet's SQLite database in the data directory
     db.py       connections, write transactions (BEGIN IMMEDIATE) and versioned migrations
     mappings.py source ID -> Lidarr release mappings, their rules and the change log
+  lidarr/       Lidarr's v1 API, optional (on when DOWNBEET_LIDARR_URL is set). Never its database
+    client.py   async client. Errors name the method and path only, never the API key
+    models.py   pydantic models with only the fields Downbeet uses
+    refresh.py  debounced, per-artist RefreshArtist after mapping changes
+    paths.py    PathMapper between Lidarr's paths and Downbeet's
   api/          Downbeet's own HTTP API (admin endpoints, unauthenticated until #15)
-    mappings.py /api/mappings
+    health.py   /healthz. Lidarr problems are warnings with a 200, never a failed health check
+    mappings.py /api/mappings, which asks for a refresh after each change
 tests/
   conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)

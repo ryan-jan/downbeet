@@ -4,17 +4,13 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from pydantic import BaseModel
 
 from downbeet import __version__, metadata
+from downbeet.api import health
 from downbeet.api import mappings as mappings_api
+from downbeet.lidarr import LidarrClient, PathMapper, RefreshTrigger
 from downbeet.settings import Settings
 from downbeet.store import Database, MappingRepository
-
-
-class Health(BaseModel):
-    status: str
-    version: str
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -29,18 +25,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             str(settings.metadata_upstream_url),
             settings.metadata_upstream_timeout,
         )
+        app.state.paths = PathMapper(settings.path_mappings)
+
+        # The Lidarr side is optional. Without it, Downbeet still proxies and records mappings.
+        app.state.lidarr = None
+        app.state.refresh = None
+        if settings.lidarr_url is not None and settings.lidarr_api_key is not None:
+            app.state.lidarr = LidarrClient(
+                str(settings.lidarr_url), settings.lidarr_api_key, settings.lidarr_timeout
+            )
+            app.state.refresh = RefreshTrigger(app.state.lidarr, settings.refresh_debounce_seconds)
+            app.state.refresh.start()
         try:
             yield
         finally:
+            if app.state.refresh is not None:
+                await app.state.refresh.stop()
+            if app.state.lidarr is not None:
+                await app.state.lidarr.aclose()
             await app.state.upstream.aclose()
 
     app = FastAPI(title="Downbeet", version=__version__, lifespan=lifespan)
     app.state.settings = settings
+    app.include_router(health.router)
     app.include_router(metadata.router)
     app.include_router(mappings_api.router)
-
-    @app.get("/healthz", tags=["meta"])
-    async def healthz() -> Health:
-        return Health(status="ok", version=__version__)
-
     return app

@@ -1,0 +1,228 @@
+[
+  {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "Portishead",
+    "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+    "tadbId": 0,
+    "discogsId": 0,
+    "artistType": "Group",
+    "disambiguation": "",
+    "links": [
+      {
+        "url": "http://www.portishead.co.uk/",
+        "name": "portishead"
+      },
+      {
+        "url": "http://musicmoz.org/Bands_and_Artists/P/Portishead/",
+        "name": "musicmoz"
+      },
+      {
+        "url": "https://www.discogs.com/artist/2774",
+        "name": "discogs"
+      },
+      {
+        "url": "https://www.bbc.co.uk/music/artists/8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "bbc"
+      },
+      {
+        "url": "https://www.youtube.com/channel/UCIACO5JyTM0l1HNykt91E6g",
+        "name": "youtube"
+      },
+      {
+        "url": "https://www.imdb.com/name/nm1011954/",
+        "name": "imdb"
+      },
+      {
+        "url": "https://www.allmusic.com/artist/mn0000301619",
+        "name": "allmusic"
+      },
+      {
+        "url": "https://www.facebook.com/portishead",
+        "name": "facebook"
+      },
+      {
+        "url": "https://www.last.fm/music/Portishead",
+        "name": "last"
+      },
+      {
+        "url": "https://rateyourmusic.com/artist/portishead",
+        "name": "rateyourmusic"
+      },
+      {
+        "url": "https://twitter.com/Portisheadinfo",
+        "name": "twitter"
+      },
+      {
+        "url": "http://viaf.org/viaf/122443074",
+        "name": "viaf"
+      },
+      {
+        "url": "https://www.wikidata.org/wiki/Q191352",
+        "name": "wikidata"
+      },
+      {
+        "url": "https://www.whosampled.com/Portishead/",
+        "name": "whosampled"
+      },
+      {
+        "url": "https://genius.com/artists/Portishead",
+        "name": "genius"
+      },
+      {
+        "url": "https://myspace.com/portisheadalbum3",
+        "name": "myspace"
+      },
+      {
+        "url": "https://www.worldcat.org/identities/lccn-nr97040979/",
+        "name": "worldcat"
+      },
+      {
+        "url": "https://open.spotify.com/artist/6liAMWkVf5LH7YR9yfFy1Y",
+        "name": "spotify"
+      },
+      {
+        "url": "https://www.songkick.com/artists/386616",
+        "name": "songkick"
+      },
+      {
+        "url": "https://www.setlist.fm/setlists/portishead-23d6889f.html",
+        "name": "setlist"
+      },
+      {
+        "url": "https://secondhandsongs.com/artist/5270",
+        "name": "secondhandsongs"
+      },
+      {
+        "url": "https://muzikum.eu/en/122-6105/portishead/lyrics.html",
+        "name": "muzikum"
+      },
+      {
+        "url": "https://soundcloud.com/portishead-official",
+        "name": "soundcloud"
+      },
+      {
+        "url": "https://www.junodownload.com/artists/Portishead/releases/",
+        "name": "junodownload"
+      },
+      {
+        "url": "https://imvdb.com/n/portishead",
+        "name": "imvdb"
+      },
+      {
+        "url": "https://www.bandsintown.com/a/1058",
+        "name": "bandsintown"
+      },
+      {
+        "url": "https://www.45cat.com/artist/portishead",
+        "name": "45cat"
+      },
+      {
+        "url": "https://www.youtube.com/channel/UC243a5RnwmItLvwhl0YOxbg",
+        "name": "youtube"
+      },
+      {
+        "url": "https://itunes.apple.com/us/artist/id853090",
+        "name": "apple"
+      },
+      {
+        "url": "https://d-nb.info/gnd/10305209-4",
+        "name": "d-nb"
+      },
+      {
+        "url": "http://id.loc.gov/authorities/names/nr97040979",
+        "name": "loc"
+      },
+      {
+        "url": "https://catalogue.bnf.fr/ark:/12148/cb13969455x",
+        "name": "bnf"
+      },
+      {
+        "url": "https://www.deezer.com/artist/1069",
+        "name": "deezer"
+      },
+      {
+        "url": "https://tidal.com/artist/27441",
+        "name": "tidal"
+      },
+      {
+        "url": "https://web.archive.org/web/19961105112827/http://www.godiscs.co.uk/porthead.html",
+        "name": "archive"
+      },
+      {
+        "url": "https://web.archive.org/web/19970110171922/http://www.cybercity.dk/users/ccc9697/idx.html",
+        "name": "archive"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Portishead13b.jpg",
+        "name": "wikimedia"
+      },
+      {
+        "url": "https://www.qobuz.com/us-en/interpreter/portishead/41259",
+        "name": "qobuz"
+      },
+      {
+        "url": "https://www.qobuz.com/us-en/interpreter/portishead/41259",
+        "name": "qobuz"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [
+      {
+        "coverType": "banner",
+        "url": "/MediaCover/1/banner.jpg?lastWrite=639315395109522770",
+        "remoteUrl": "/config/MediaCover/1/banner.jpg",
+        "extension": ".jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/1/poster.jpg?lastWrite=639315395112066312",
+        "remoteUrl": "/config/MediaCover/1/poster.jpg",
+        "extension": ".jpg"
+      },
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/1/fanart.jpg?lastWrite=639315395117428792",
+        "remoteUrl": "/config/MediaCover/1/fanart.jpg",
+        "extension": ".jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "url": "/MediaCover/1/clearlogo.png?lastWrite=639315395115333723",
+        "remoteUrl": "/config/MediaCover/1/clearlogo.png",
+        "extension": ".png"
+      }
+    ],
+    "path": "/music/Portishead",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "rootFolderPath": "/music",
+    "genres": [
+      "Trip Hop",
+      "Electronic",
+      "Downtempo",
+      "Experimental Rock",
+      "Folktronica"
+    ],
+    "cleanName": "portishead",
+    "sortName": "portishead",
+    "tags": [],
+    "added": "2026-11-29T08:58:25Z",
+    "ratings": {
+      "votes": 22,
+      "value": 9.1
+    },
+    "statistics": {
+      "albumCount": 3,
+      "trackFileCount": 11,
+      "trackCount": 11,
+      "totalTrackCount": 45,
+      "sizeOnDisk": 2107803,
+      "percentOfTracks": 100
+    },
+    "id": 1
+  }
+]

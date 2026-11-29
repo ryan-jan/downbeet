@@ -1,7 +1,9 @@
+from collections.abc import Iterable
 from typing import Any
 
 import httpx
 import pytest
+from fastapi import FastAPI
 
 ARTIST = "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11"
 ALBUM = "48140466-cff6-3222-bd55-63c27e43190d"
@@ -96,3 +98,69 @@ async def test_source_ids_with_slashes_round_trip(client: httpx.AsyncClient) -> 
 
 async def test_delete_missing_is_404(client: httpx.AsyncClient) -> None:
     assert (await client.delete("/api/mappings/nope")).status_code == 404
+
+
+class RecordingTrigger:
+    def __init__(self) -> None:
+        self.requested: list[list[str]] = []
+
+    def request(self, artist_ids: Iterable[str]) -> None:
+        self.requested.append(sorted(artist_ids))
+
+    async def stop(self) -> None:
+        pass
+
+
+@pytest.fixture
+def refresh(app: FastAPI, client: httpx.AsyncClient) -> RecordingTrigger:
+    # Depends on client so the lifespan has run and set app.state.refresh to None first.
+    trigger = RecordingTrigger()
+    app.state.refresh = trigger
+    return trigger
+
+
+OTHER_ARTIST = "a74b1b7f-71a5-4011-9441-d0b5e4122711"
+
+
+async def test_adding_asks_for_a_refresh(
+    client: httpx.AsyncClient, refresh: RecordingTrigger
+) -> None:
+    await client.post("/api/mappings", json=body())
+    await client.post("/api/mappings", json=body())
+
+    # The repeat add changed nothing, so it asks for nothing.
+    assert refresh.requested == [[ARTIST]]
+
+
+async def test_moving_refreshes_both_artists(
+    client: httpx.AsyncClient, refresh: RecordingTrigger
+) -> None:
+    await client.post("/api/mappings", json=body())
+
+    await client.post(
+        "/api/mappings",
+        params={"replace": "true"},
+        json=body(release_id=AUSTRALIA, artist_id=OTHER_ARTIST),
+    )
+
+    assert refresh.requested[-1] == sorted([ARTIST, OTHER_ARTIST])
+
+
+async def test_deleting_asks_for_a_refresh(
+    client: httpx.AsyncClient, refresh: RecordingTrigger
+) -> None:
+    await client.post("/api/mappings", json=body())
+
+    await client.delete("/api/mappings/3064618")
+
+    assert refresh.requested == [[ARTIST], [ARTIST]]
+
+
+async def test_rejected_changes_ask_for_nothing(
+    client: httpx.AsyncClient, refresh: RecordingTrigger
+) -> None:
+    await client.post("/api/mappings", json=body())
+    await client.post("/api/mappings", json=body(release_id=AUSTRALIA))
+    await client.delete("/api/mappings/nope")
+
+    assert refresh.requested == [[ARTIST]]

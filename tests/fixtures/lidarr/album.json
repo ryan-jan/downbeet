@@ -1,0 +1,814 @@
+{
+  "title": "Dummy",
+  "disambiguation": "",
+  "overview": "",
+  "artistId": 1,
+  "foreignAlbumId": "48140466-cff6-3222-bd55-63c27e43190d",
+  "monitored": false,
+  "anyReleaseOk": true,
+  "profileId": 1,
+  "duration": 2961264,
+  "albumType": "Album",
+  "secondaryTypes": [],
+  "ratings": {
+    "votes": 33,
+    "value": 8.8
+  },
+  "releaseDate": "1994-08-22T00:00:00Z",
+  "releases": [
+    {
+      "id": 17,
+      "albumId": 2,
+      "foreignReleaseId": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2955238,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Europe"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 18,
+      "albumId": 2,
+      "foreignReleaseId": "f88d6d9b-9664-4c54-887c-2bd83248bc2c",
+      "title": "Dummy",
+      "status": "Promotion",
+      "duration": 3264000,
+      "trackCount": 12,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "United States"
+      ],
+      "label": [
+        "Go! Discs"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 19,
+      "albumId": 2,
+      "foreignReleaseId": "f4cc1eae-7916-4661-b4ff-f3b555fafdc6",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2955238,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Europe"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 20,
+      "albumId": 2,
+      "foreignReleaseId": "00163fb1-5ab7-4fec-b0dd-a915e2722340",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2964396,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Australia"
+      ],
+      "label": [
+        "Go! Beat",
+        "Polydor"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 21,
+      "albumId": 2,
+      "foreignReleaseId": "e9a123bd-711f-4e19-a06f-5aff5330daa8",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2961264,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Japan"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "CD",
+      "monitored": true
+    },
+    {
+      "id": 22,
+      "albumId": 2,
+      "foreignReleaseId": "cac64a87-42f9-4c1c-a5ef-1e6824e20678",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 3467663,
+      "trackCount": 12,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "United Kingdom"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 23,
+      "albumId": 2,
+      "foreignReleaseId": "c969636e-b2e6-41a7-8abd-1263ae9bc916",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2955238,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "Cassette"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Poland"
+      ],
+      "label": [
+        "Go! Beat",
+        "PolyGram Polska"
+      ],
+      "format": "Cassette",
+      "monitored": false
+    },
+    {
+      "id": 24,
+      "albumId": 2,
+      "foreignReleaseId": "1d6b086a-aca2-4511-8dfc-789b560ae3fb",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2955238,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "Columbia House",
+      "country": [
+        "Canada"
+      ],
+      "label": [
+        "Go! Discs"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 25,
+      "albumId": 2,
+      "foreignReleaseId": "eca6d001-35bb-4a1a-9bcb-8efd15814cc0",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2939200,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "Digital Media"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "[Worldwide]"
+      ],
+      "label": [
+        "Island"
+      ],
+      "format": "Digital Media",
+      "monitored": false
+    },
+    {
+      "id": 26,
+      "albumId": 2,
+      "foreignReleaseId": "87888070-1b25-4830-aebc-dee490058b74",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2734437,
+      "trackCount": 10,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "United Kingdom"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 27,
+      "albumId": 2,
+      "foreignReleaseId": "8f468f36-8c7e-4fc1-9166-50664d267127",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2955238,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "United States"
+      ],
+      "label": [
+        "Go! Beat",
+        "Go! Discs",
+        "London Records"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 28,
+      "albumId": 2,
+      "foreignReleaseId": "dd0756cd-d7c9-4720-bb60-c904146ce885",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2961000,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "SHM-CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Japan"
+      ],
+      "label": [
+        "Go! Beat",
+        "Polydor"
+      ],
+      "format": "SHM-CD",
+      "monitored": false
+    },
+    {
+      "id": 29,
+      "albumId": 2,
+      "foreignReleaseId": "f006c24d-4336-4e18-b753-e2a561f1c774",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2955238,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Europe"
+      ],
+      "label": [
+        "Go! Discs"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 30,
+      "albumId": 2,
+      "foreignReleaseId": "7570ec55-15fd-4cb8-9f54-91f15a787b49",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2964396,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Canada"
+      ],
+      "label": [
+        "Go! Discs"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 31,
+      "albumId": 2,
+      "foreignReleaseId": "2fc65e09-61ce-4609-8d74-22e073849240",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2964396,
+      "trackCount": 11,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "Reissue MADE IN GERMANY BY EDC",
+      "country": [
+        "Europe"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 32,
+      "albumId": 2,
+      "foreignReleaseId": "4891dfe3-14d5-43d1-8401-2fbcf9163dbf",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2734423,
+      "trackCount": 10,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "CD"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Europe"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "CD",
+      "monitored": false
+    },
+    {
+      "id": 33,
+      "albumId": 2,
+      "foreignReleaseId": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2598000,
+      "trackCount": 10,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "12\" Vinyl"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "United Kingdom",
+        "Europe"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "12\" Vinyl",
+      "monitored": false
+    },
+    {
+      "id": 34,
+      "albumId": 2,
+      "foreignReleaseId": "29a14c78-74ad-44d0-9d51-1613701248cb",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2598000,
+      "trackCount": 10,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "12\" Vinyl"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "United Kingdom",
+        "Europe"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "12\" Vinyl",
+      "monitored": false
+    },
+    {
+      "id": 35,
+      "albumId": 2,
+      "foreignReleaseId": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2598000,
+      "trackCount": 10,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "12\" Vinyl"
+        }
+      ],
+      "disambiguation": "20th Anniversary Reissue 180gram",
+      "country": [
+        "United Kingdom"
+      ],
+      "label": [
+        "Go! Beat"
+      ],
+      "format": "12\" Vinyl",
+      "monitored": false
+    },
+    {
+      "id": 36,
+      "albumId": 2,
+      "foreignReleaseId": "84ee55c7-a600-47d2-a90c-0c18797b8640",
+      "title": "Dummy",
+      "status": "Official",
+      "duration": 2598000,
+      "trackCount": 10,
+      "mediumCount": 1,
+      "media": [
+        {
+          "mediumNumber": 1,
+          "mediumName": "",
+          "mediumFormat": "12\" Vinyl"
+        }
+      ],
+      "disambiguation": "",
+      "country": [
+        "Europe"
+      ],
+      "label": [
+        "Go! Beat",
+        "Go! Beat"
+      ],
+      "format": "12\" Vinyl",
+      "monitored": false
+    }
+  ],
+  "genres": [
+    "Trip Hop",
+    "Electronic",
+    "Acid Jazz",
+    "Downtempo"
+  ],
+  "mediumCount": 1,
+  "media": [
+    {
+      "mediumNumber": 1,
+      "mediumName": "",
+      "mediumFormat": "CD"
+    }
+  ],
+  "artist": {
+    "status": "continuing",
+    "ended": false,
+    "artistName": "Portishead",
+    "foreignArtistId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+    "tadbId": 0,
+    "discogsId": 0,
+    "artistType": "Group",
+    "disambiguation": "",
+    "links": [
+      {
+        "url": "http://www.portishead.co.uk/",
+        "name": "portishead"
+      },
+      {
+        "url": "http://musicmoz.org/Bands_and_Artists/P/Portishead/",
+        "name": "musicmoz"
+      },
+      {
+        "url": "https://www.discogs.com/artist/2774",
+        "name": "discogs"
+      },
+      {
+        "url": "https://www.bbc.co.uk/music/artists/8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "bbc"
+      },
+      {
+        "url": "https://www.youtube.com/channel/UCIACO5JyTM0l1HNykt91E6g",
+        "name": "youtube"
+      },
+      {
+        "url": "https://www.imdb.com/name/nm1011954/",
+        "name": "imdb"
+      },
+      {
+        "url": "https://www.allmusic.com/artist/mn0000301619",
+        "name": "allmusic"
+      },
+      {
+        "url": "https://www.facebook.com/portishead",
+        "name": "facebook"
+      },
+      {
+        "url": "https://www.last.fm/music/Portishead",
+        "name": "last"
+      },
+      {
+        "url": "https://rateyourmusic.com/artist/portishead",
+        "name": "rateyourmusic"
+      },
+      {
+        "url": "https://twitter.com/Portisheadinfo",
+        "name": "twitter"
+      },
+      {
+        "url": "http://viaf.org/viaf/122443074",
+        "name": "viaf"
+      },
+      {
+        "url": "https://www.wikidata.org/wiki/Q191352",
+        "name": "wikidata"
+      },
+      {
+        "url": "https://www.whosampled.com/Portishead/",
+        "name": "whosampled"
+      },
+      {
+        "url": "https://genius.com/artists/Portishead",
+        "name": "genius"
+      },
+      {
+        "url": "https://myspace.com/portisheadalbum3",
+        "name": "myspace"
+      },
+      {
+        "url": "https://www.worldcat.org/identities/lccn-nr97040979/",
+        "name": "worldcat"
+      },
+      {
+        "url": "https://open.spotify.com/artist/6liAMWkVf5LH7YR9yfFy1Y",
+        "name": "spotify"
+      },
+      {
+        "url": "https://www.songkick.com/artists/386616",
+        "name": "songkick"
+      },
+      {
+        "url": "https://www.setlist.fm/setlists/portishead-23d6889f.html",
+        "name": "setlist"
+      },
+      {
+        "url": "https://secondhandsongs.com/artist/5270",
+        "name": "secondhandsongs"
+      },
+      {
+        "url": "https://muzikum.eu/en/122-6105/portishead/lyrics.html",
+        "name": "muzikum"
+      },
+      {
+        "url": "https://soundcloud.com/portishead-official",
+        "name": "soundcloud"
+      },
+      {
+        "url": "https://www.junodownload.com/artists/Portishead/releases/",
+        "name": "junodownload"
+      },
+      {
+        "url": "https://imvdb.com/n/portishead",
+        "name": "imvdb"
+      },
+      {
+        "url": "https://www.bandsintown.com/a/1058",
+        "name": "bandsintown"
+      },
+      {
+        "url": "https://www.45cat.com/artist/portishead",
+        "name": "45cat"
+      },
+      {
+        "url": "https://www.youtube.com/channel/UC243a5RnwmItLvwhl0YOxbg",
+        "name": "youtube"
+      },
+      {
+        "url": "https://itunes.apple.com/us/artist/id853090",
+        "name": "apple"
+      },
+      {
+        "url": "https://d-nb.info/gnd/10305209-4",
+        "name": "d-nb"
+      },
+      {
+        "url": "http://id.loc.gov/authorities/names/nr97040979",
+        "name": "loc"
+      },
+      {
+        "url": "https://catalogue.bnf.fr/ark:/12148/cb13969455x",
+        "name": "bnf"
+      },
+      {
+        "url": "https://www.deezer.com/artist/1069",
+        "name": "deezer"
+      },
+      {
+        "url": "https://tidal.com/artist/27441",
+        "name": "tidal"
+      },
+      {
+        "url": "https://web.archive.org/web/19961105112827/http://www.godiscs.co.uk/porthead.html",
+        "name": "archive"
+      },
+      {
+        "url": "https://web.archive.org/web/19970110171922/http://www.cybercity.dk/users/ccc9697/idx.html",
+        "name": "archive"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Portishead13b.jpg",
+        "name": "wikimedia"
+      },
+      {
+        "url": "https://www.qobuz.com/us-en/interpreter/portishead/41259",
+        "name": "qobuz"
+      },
+      {
+        "url": "https://www.qobuz.com/us-en/interpreter/portishead/41259",
+        "name": "qobuz"
+      }
+    ],
+    "nextAlbum": null,
+    "lastAlbum": null,
+    "images": [],
+    "path": "/music/Portishead",
+    "qualityProfileId": 1,
+    "metadataProfileId": 1,
+    "monitored": false,
+    "monitorNewItems": "all",
+    "genres": [
+      "Trip Hop",
+      "Electronic",
+      "Downtempo",
+      "Experimental Rock",
+      "Folktronica"
+    ],
+    "cleanName": "portishead",
+    "sortName": "portishead",
+    "tags": [],
+    "added": "2026-11-29T08:58:25Z",
+    "ratings": {
+      "votes": 22,
+      "value": 9.1
+    },
+    "id": 1
+  },
+  "images": [
+    {
+      "coverType": "cover",
+      "url": "/MediaCover/Albums/2/cover.jpg?lastWrite=639315395077105124",
+      "remoteUrl": "https://images.lidarr.audio/cache/https://coverartarchive.org/release/76df3287-6cda-33eb-8e9a-044b5e15ffdd/829521842-1200.jpg",
+      "extension": ".jpg"
+    },
+    {
+      "coverType": "disc",
+      "url": "/MediaCover/Albums/2/disc.jpg",
+      "remoteUrl": "https://images.lidarr.audio/cache/https://coverartarchive.org/release/87888070-1b25-4830-aebc-dee490058b74/24258465158-1200.jpg",
+      "extension": ".jpg"
+    }
+  ],
+  "links": [
+    {
+      "url": "https://www.discogs.com/master/5542",
+      "name": "discogs"
+    },
+    {
+      "url": "https://www.bbc.co.uk/music/reviews/j6vh",
+      "name": "bbc"
+    },
+    {
+      "url": "https://www.allmusic.com/album/mw0000626613",
+      "name": "allmusic"
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q911143",
+      "name": "wikidata"
+    },
+    {
+      "url": "https://rateyourmusic.com/release/album/portishead/dummy/",
+      "name": "rateyourmusic"
+    },
+    {
+      "url": "https://genius.com/albums/Portishead/Dummy",
+      "name": "genius"
+    },
+    {
+      "url": "https://musicmoz.org/Bands_and_Artists/P/Portishead/Discography/Dummy/",
+      "name": "musicmoz"
+    },
+    {
+      "url": "https://web.archive.org/web/20160414185744/http://ssmt-reviews.com/artist/portishead.html",
+      "name": "archive"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Dummy_(album)",
+      "name": "wikipedia"
+    }
+  ],
+  "statistics": {
+    "trackFileCount": 11,
+    "trackCount": 11,
+    "totalTrackCount": 11,
+    "sizeOnDisk": 2107803,
+    "percentOfTracks": 100
+  },
+  "id": 2
+}

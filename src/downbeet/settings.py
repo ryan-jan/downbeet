@@ -5,7 +5,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from platformdirs import user_data_path
-from pydantic import Field, HttpUrl
+from pydantic import Field, HttpUrl, SecretStr, model_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -60,6 +60,32 @@ class Settings(BaseSettings):
         description="Add recorded IDs to metadata responses. Off makes the proxy a pure "
         "pass-through, which helps when debugging.",
     )
+    lidarr_url: HttpUrl | None = Field(
+        default=None,
+        description="Lidarr's address, such as http://lidarr:8686. Unset leaves the Lidarr "
+        "client and refresh trigger off.",
+    )
+    lidarr_api_key: SecretStr | None = Field(
+        default=None, description="Lidarr's API key, from Settings > General in Lidarr."
+    )
+    lidarr_timeout: float = Field(default=30.0, gt=0, description="Seconds to wait for Lidarr.")
+    refresh_debounce_seconds: float = Field(
+        default=5.0,
+        ge=0,
+        description="How long to collect mapping changes before asking Lidarr to refresh the "
+        "artists they belong to.",
+    )
+    path_mappings: dict[str, str] = Field(
+        default_factory=dict,
+        description="Lidarr's paths and the paths Downbeet sees them at, such as "
+        '{"/data/media/music": "/music"}.',
+    )
+
+    @model_validator(mode="after")
+    def _lidarr_needs_a_key(self) -> "Settings":
+        if self.lidarr_url is not None and self.lidarr_api_key is None:
+            raise ValueError("lidarr_api_key is required when lidarr_url is set")
+        return self
 
     @property
     def database_path(self) -> Path:

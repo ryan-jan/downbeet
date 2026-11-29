@@ -1,0 +1,31 @@
+[
+  {
+    "artistId": 0,
+    "albumId": 0,
+    "path": "/music/Portishead/stray.flac",
+    "size": 11400,
+    "dateAdded": "2026-11-29T10:27:04Z",
+    "quality": {
+      "quality": {
+        "id": 6,
+        "name": "FLAC"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 23,
+    "customFormatScore": 0,
+    "mediaInfo": {
+      "audioChannels": 2,
+      "audioBitRate": "4 kbps",
+      "audioCodec": "FLAC",
+      "audioBits": "16bit",
+      "audioSampleRate": "44.1kHz"
+    },
+    "qualityCutoffNotMet": false,
+    "id": 111
+  }
+]

@@ -17,6 +17,7 @@ from starlette.status import (
     HTTP_422_UNPROCESSABLE_CONTENT,
 )
 
+from downbeet.lidarr import RefreshTrigger
 from downbeet.store import (
     InvalidMapping,
     Mapping,
@@ -37,6 +38,13 @@ class Conflict(BaseModel):
 def _repo(request: Request) -> MappingRepository:
     repo: MappingRepository = request.app.state.mappings
     return repo
+
+
+def _refresh(request: Request, *artist_ids: str) -> None:
+    """Ask Lidarr to pick up the change, when Downbeet is connected to Lidarr."""
+    trigger: RefreshTrigger | None = request.app.state.refresh
+    if trigger is not None:
+        trigger.request(artist_ids)
 
 
 @router.get("")
@@ -72,8 +80,10 @@ def add_mapping(
     new: NewMapping,
     replace: Annotated[bool, Query(description="Move an existing source ID")] = False,
 ) -> Mapping | JSONResponse:
+    repo = _repo(request)
+    previous = repo.get(new.source_id) if replace else None
     try:
-        mapping, changed = _repo(request).add(new, replace=replace)
+        mapping, changed = repo.add(new, replace=replace)
     except MappingConflict as exc:
         return JSONResponse(
             Conflict(detail=str(exc), existing=exc.existing).model_dump(mode="json"),
@@ -83,12 +93,17 @@ def add_mapping(
         raise HTTPException(HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     if not changed:
         response.status_code = HTTP_200_OK
+        return mapping
+    # A move also has to drop the ID from the artist it left.
+    _refresh(request, mapping.artist_id, *([previous.artist_id] if previous else []))
     return mapping
 
 
 @router.delete("/{source_id:path}", responses={404: {}})
 def delete_mapping(request: Request, source_id: str) -> Mapping:
     try:
-        return _repo(request).delete(source_id)
+        deleted = _repo(request).delete(source_id)
     except MappingNotFound as exc:
         raise HTTPException(HTTP_404_NOT_FOUND, str(exc)) from exc
+    _refresh(request, deleted.artist_id)
+    return deleted
