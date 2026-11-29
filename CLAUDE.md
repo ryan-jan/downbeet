@@ -42,6 +42,9 @@ A release sets the version in `pyproject.toml` and `uv.lock` with `uv version`, 
 the image to `ghcr.io/ryan-jan/downbeet` as `x.y.z`, `x.y` and `latest`. Never change the version by
 hand. `package.json` holds the release tooling only, and the workflow runs it on Node 26.
 
+A release pushes its `chore(release)` commit to `main` after yours, so a local `main` falls behind
+after every `feat` or `fix`. Run `git pull --rebase origin main` before each push.
+
 ## Configuration
 
 Settings live in `src/downbeet/settings.py`. Each field can be set by an environment variable
