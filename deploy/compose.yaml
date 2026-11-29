@@ -38,6 +38,10 @@ services:
       DOWNBEET_BEETS_CONFIG_DIR: /config/beets
       # Optional: Lidarr's webhook, for downloads it couldn't import. See docs/deploy.md.
       # DOWNBEET_WEBHOOK_SECRET: ${DOWNBEET_WEBHOOK_SECRET}
+      # An API token from Settings in the UI, so `docker compose exec downbeet downbeet ...` works.
+      DOWNBEET_TOKEN: ${DOWNBEET_TOKEN:-}
+      # Optional: serve Lidarr's metadata API on a port of its own. See docs/deploy.md.
+      # DOWNBEET_METADATA_PORT: 8339
     volumes:
       - ./downbeet-data:/data
       # Your beets config.yaml, read only. Downbeet never uses a beets library.
@@ -45,6 +49,7 @@ services:
       # The bridge only reads music. Tagging writes tags in place, so it needs write access.
       - ${MUSIC_DIR}:/music
     ports:
-      # The admin API has no login yet, so keep it off other machines.
-      - "127.0.0.1:8338:8338"
+      # The UI and admin API need signing in. Lidarr reaches /metadata over the Compose network,
+      # which needs no published port.
+      - "8338:8338"
     restart: unless-stopped

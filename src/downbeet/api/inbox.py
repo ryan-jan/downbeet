@@ -30,6 +30,9 @@ from downbeet.store import (
 )
 
 router = APIRouter(prefix="/api/inbox", tags=["inbox"])
+# Lidarr can't sign in, so its webhook has a router of its own, outside authentication, and is
+# checked against its shared secret instead.
+webhook_router = APIRouter(prefix="/api/inbox", tags=["inbox"])
 
 # Lidarr's import events with files worth tagging. "test" is Lidarr's "Test" button.
 WEBHOOK_EVENTS = {"download", "importfailure"}
@@ -94,7 +97,7 @@ def add_folder(request: Request, response: Response, body: AddFolder) -> InboxIt
     return _out(request, item)
 
 
-@router.post("/lidarr-webhook", status_code=HTTP_202_ACCEPTED, responses={401: {}, 404: {}})
+@webhook_router.post("/lidarr-webhook", status_code=HTTP_202_ACCEPTED, responses={401: {}, 404: {}})
 def lidarr_webhook(
     request: Request,
     payload: Annotated[dict[str, Any], Body()],

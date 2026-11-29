@@ -5,6 +5,19 @@ import type { components, paths } from './schema'
 // Same origin: FastAPI serves the UI, and Vite proxies the API in development.
 export const api = createClient<paths>({ baseUrl: '' })
 
+/** Fired when the server says the session has gone, so the UI can show the sign-in screen. */
+export const SIGNED_OUT = 'downbeet:signed-out'
+
+api.use({
+  onResponse({ request, response }) {
+    // The auth endpoints answer 401 for a wrong password, which isn't being signed out.
+    if (response.status === 401 && !new URL(request.url).pathname.startsWith('/api/auth/')) {
+      window.dispatchEvent(new Event(SIGNED_OUT))
+    }
+    return response
+  },
+})
+
 type Schemas = components['schemas']
 export type InboxItem = Schemas['InboxItemOut']
 export type InboxState = Schemas['InboxState']
@@ -22,6 +35,9 @@ export type Candidate = Schemas['Candidate']
 export type TrackChange = Schemas['TrackChange']
 export type FileTags = Schemas['FileTags']
 export type Health = Schemas['Health']
+export type AuthStatus = Schemas['AuthStatus']
+export type User = Schemas['User']
+export type ApiToken = Schemas['ApiToken']
 
 export class ApiError extends Error {
   readonly status: number

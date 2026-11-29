@@ -106,6 +106,29 @@ MIGRATIONS: tuple[str, ...] = (
     CREATE INDEX library_albums_order
         ON library_albums (artist_name COLLATE NOCASE, title COLLATE NOCASE);
     """,
+    """
+    CREATE TABLE users (
+        id             INTEGER PRIMARY KEY,
+        username       TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password_hash  TEXT NOT NULL,
+        created_at     TEXT NOT NULL
+    );
+    CREATE TABLE sessions (
+        token_hash     TEXT PRIMARY KEY,
+        user_id        INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        created_at     TEXT NOT NULL,
+        expires_at     TEXT NOT NULL
+    );
+    CREATE TABLE api_tokens (
+        id             INTEGER PRIMARY KEY,
+        user_id        INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        name           TEXT NOT NULL,
+        token_hash     TEXT NOT NULL UNIQUE,
+        prefix         TEXT NOT NULL,
+        created_at     TEXT NOT NULL,
+        last_used_at   TEXT
+    );
+    """,
 )
 
 

@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router'
 import { DiscIcon } from 'lucide-react'
 
+import { AuthGate, UserMenu } from '@/components/auth'
 import { HealthIndicator } from '@/components/health-indicator'
 import { ThemeToggle } from '@/components/theme-toggle'
 
@@ -10,6 +11,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 })
 
 function Layout() {
+  return (
+    <AuthGate>
+      <Pages />
+    </AuthGate>
+  )
+}
+
+function Pages() {
   return (
     <div className="min-h-svh bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
@@ -52,6 +61,7 @@ function Layout() {
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <HealthIndicator />
             <ThemeToggle />
+            <UserMenu />
           </div>
         </div>
       </header>

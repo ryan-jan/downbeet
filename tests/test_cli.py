@@ -4,8 +4,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import uvicorn
 from click.testing import CliRunner, Result
 from fastapi.testclient import TestClient
+from signing_in import sign_in
 
 from downbeet import cli
 from downbeet.app import create_app
@@ -20,21 +22,47 @@ ADD_ARGS = (
 AUSTRALIA = "00163fb1-5ab7-4fec-b0dd-a915e2722340"
 
 
-def test_serve_runs_uvicorn_with_settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    calls: list[dict[str, Any]] = []
-    monkeypatch.setattr("uvicorn.run", lambda app, **kwargs: calls.append(kwargs))
+@pytest.fixture
+def served(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """What `serve` would have run, without binding sockets or starting a server."""
+    runs: list[dict[str, Any]] = []
+    monkeypatch.setattr(uvicorn.Config, "bind_socket", lambda config: ("socket", config.port))
+    monkeypatch.setattr(
+        uvicorn.Server,
+        "run",
+        lambda server, sockets=None: runs.append({"config": server.config, "sockets": sockets}),
+    )
     monkeypatch.setattr(cli, "configure_logging", lambda *_: None)
-    config = tmp_path / "downbeet.toml"
-    config.write_text(f'port = 9300\ndata_dir = "{tmp_path / "data"}"\n')
     # --config sets this variable, so make sure monkeypatch removes it afterwards.
     monkeypatch.delenv(CONFIG_FILE_ENV, raising=False)
+    return runs
+
+
+def test_serve_runs_uvicorn_with_settings(served: list[dict[str, Any]], tmp_path: Path) -> None:
+    config = tmp_path / "downbeet.toml"
+    config.write_text(f'port = 9300\ndata_dir = "{tmp_path / "data"}"\n')
 
     result = CliRunner().invoke(cli.main, ["serve", "--config", str(config)])
 
     assert result.exit_code == 0, result.output
-    assert calls[0]["port"] == 9300
-    assert calls[0]["host"] == Settings.model_fields["host"].default
+    [run] = served
+    assert run["config"].host == Settings.model_fields["host"].default
+    assert run["sockets"] == [("socket", 9300)]
     assert (tmp_path / "data").is_dir()
+
+
+def test_serve_listens_on_the_metadata_port_too(
+    served: list[dict[str, Any]], tmp_path: Path
+) -> None:
+    config = tmp_path / "downbeet.toml"
+    config.write_text(f'port = 9300\nmetadata_port = 9301\ndata_dir = "{tmp_path / "data"}"\n')
+
+    result = CliRunner().invoke(cli.main, ["serve", "--config", str(config)])
+
+    assert result.exit_code == 0, result.output
+    # One server, so the app and its lifespan are shared between the two ports.
+    [run] = served
+    assert run["sockets"] == [("socket", 9300), ("socket", 9301)]
 
 
 def test_serve_rejects_a_missing_config_file(tmp_path: Path) -> None:
@@ -56,8 +84,9 @@ class TestMappingsCommand:
 
     @pytest.fixture
     def api(self, tmp_path: Path) -> Iterator[TestClient]:
-        with TestClient(create_app(Settings(data_dir=tmp_path / "data"))) as client:
-            yield client
+        app = create_app(Settings(data_dir=tmp_path / "data"))
+        with TestClient(app) as client:
+            yield sign_in(app, client)
 
     @staticmethod
     def run(api: TestClient, *argv: str) -> Result:

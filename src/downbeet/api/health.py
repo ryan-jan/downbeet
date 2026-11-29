@@ -6,6 +6,7 @@ restart Downbeet because Lidarr is down or misconfigured.
 
 import asyncio
 from typing import Literal
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
@@ -14,6 +15,7 @@ from downbeet import __version__
 from downbeet.api.tagging import TaggingStatus
 from downbeet.api.tagging import status as tagging_status
 from downbeet.lidarr import LidarrClient, LidarrError
+from downbeet.settings import Settings
 from downbeet.tagging.supervisor import WorkerState
 
 router = APIRouter(tags=["meta"])
@@ -42,7 +44,9 @@ def _points_at_downbeet(metadata_source: str) -> bool:
     return metadata_source.rstrip("/").endswith("/metadata")
 
 
-async def _check_lidarr(client: LidarrClient | None) -> tuple[LidarrHealth, list[str]]:
+async def _check_lidarr(
+    client: LidarrClient | None, settings: Settings
+) -> tuple[LidarrHealth, list[str]]:
     if client is None:
         return LidarrHealth(configured=False), []
     try:
@@ -59,18 +63,30 @@ async def _check_lidarr(client: LidarrClient | None) -> tuple[LidarrHealth, list
         metadata_source=config.metadata_source,
         points_at_downbeet=points,
     )
+    port = settings.metadata_port or settings.port
     if points:
+        # With its own port, /metadata no longer answers on the main one.
+        try:
+            source_port = urlsplit(config.metadata_source).port
+        except ValueError:
+            source_port = None
+        if settings.metadata_port is not None and source_port != settings.metadata_port:
+            return health, [
+                f"Lidarr's metadata source is {config.metadata_source}, but Downbeet serves the "
+                f"metadata API on port {settings.metadata_port}. Set it to "
+                f"http://<downbeet>:{settings.metadata_port}/metadata."
+            ]
         return health, []
     current = config.metadata_source or "Lidarr's default"
     return health, [
         f"Lidarr's metadata source is {current}, not Downbeet. Set it to "
-        "http://<downbeet>:8338/metadata so recorded IDs reach Lidarr."
+        f"http://<downbeet>:{port}/metadata so recorded IDs reach Lidarr."
     ]
 
 
 @router.get("/healthz")
 async def healthz(request: Request) -> Health:
-    lidarr, warnings = await _check_lidarr(request.app.state.lidarr)
+    lidarr, warnings = await _check_lidarr(request.app.state.lidarr, request.app.state.settings)
     tagging = tagging_status(request)
     if tagging.configured and tagging.worker is WorkerState.FAILED:
         warnings.append(f"The tagging worker couldn't start: {tagging.error}")

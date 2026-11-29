@@ -92,6 +92,32 @@ class TestHealthWithLidarr:
         assert body["lidarr"]["reachable"] is True
         assert body["lidarr"]["points_at_downbeet"] is True
 
+    @pytest.mark.parametrize(
+        ("source", "warned"),
+        [("http://downbeet:8339/metadata", False), ("http://downbeet:8338/metadata", True)],
+    )
+    async def test_warns_when_lidarr_misses_the_metadata_port(
+        self, tmp_path: Path, lidarr: respx.MockRouter, source: str, warned: bool
+    ) -> None:
+        settings = Settings(
+            data_dir=tmp_path, lidarr_url=LIDARR, lidarr_api_key=KEY, metadata_port=8339
+        )
+        app = create_app(settings)
+        lidarr.get("/config/metadataprovider").respond(
+            200, json={"id": 1, "metadataSource": source}
+        )
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://downbeet.test:8338"
+            ) as client,
+        ):
+            body = await self.health(client)
+
+        assert (body["status"] == "warning") is warned
+        if warned:
+            assert "port 8339" in body["warnings"][0]
+
     async def test_warns_when_lidarr_uses_its_default(
         self, lidarr_client: httpx.AsyncClient, lidarr: respx.MockRouter
     ) -> None:

@@ -5,6 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 from fastapi import FastAPI
+from signing_in import sign_in
 
 from downbeet.app import create_app
 from downbeet.settings import ENV_PREFIX, Settings
@@ -29,10 +30,17 @@ def app(settings: Settings) -> FastAPI:
 
 
 @pytest.fixture
-async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
+async def anonymous(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
+    """A client that hasn't signed in, with the app's lifespan running."""
     transport = httpx.ASGITransport(app=app)
     async with (
         app.router.lifespan_context(app),
         httpx.AsyncClient(transport=transport, base_url="http://downbeet.test") as client,
     ):
         yield client
+
+
+@pytest.fixture
+def client(app: FastAPI, anonymous: httpx.AsyncClient) -> httpx.AsyncClient:
+    """A client signed in with an API token, which most tests want."""
+    return sign_in(app, anonymous)

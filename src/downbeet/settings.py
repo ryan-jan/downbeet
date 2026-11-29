@@ -1,11 +1,13 @@
 """Runtime settings, read from the environment and an optional TOML file."""
 
 import os
+from datetime import timedelta
 from enum import StrEnum
+from ipaddress import IPv4Network, IPv6Network
 from pathlib import Path
 
 from platformdirs import user_data_path
-from pydantic import Field, HttpUrl, SecretStr, model_validator
+from pydantic import Field, HttpUrl, IPvAnyNetwork, SecretStr, model_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -15,6 +17,10 @@ from pydantic_settings import (
 
 ENV_PREFIX = "DOWNBEET_"
 CONFIG_FILE_ENV = f"{ENV_PREFIX}CONFIG_FILE"
+
+
+def _loopback() -> list[IPv4Network | IPv6Network]:
+    return [IPv4Network("127.0.0.0/8"), IPv6Network("::1/128")]
 
 
 class LogLevel(StrEnum):
@@ -40,6 +46,13 @@ class Settings(BaseSettings):
 
     host: str = Field(default="127.0.0.1", description="Address to listen on.")
     port: int = Field(default=8338, ge=1, le=65535, description="Port to listen on.")
+    metadata_port: int | None = Field(
+        default=None,
+        ge=1,
+        le=65535,
+        description="Serve Lidarr's metadata API (/metadata) on this port of its own instead of "
+        "the main one, so it can be restricted to Lidarr's network. Lidarr can't sign in.",
+    )
     data_dir: Path = Field(
         default_factory=lambda: user_data_path("downbeet"),
         description="Directory for Downbeet's own state.",
@@ -119,12 +132,40 @@ class Settings(BaseSettings):
         description="Lidarr's paths and the paths Downbeet sees them at, such as "
         '{"/data/media/music": "/music"}.',
     )
+    session_days: int = Field(
+        default=30, ge=1, description="Days a browser stays signed in before signing in again."
+    )
+    cookie_secure: bool | None = Field(
+        default=None,
+        description="Mark the session cookie Secure. By default it is whenever the request came "
+        "over HTTPS, including through a proxy that says so in X-Forwarded-Proto.",
+    )
+    auth_proxy_header: str | None = Field(
+        default=None,
+        description="Trust this request header, such as Remote-User, as the signed-in user, for a "
+        "reverse proxy that does single sign-on. Off by default.",
+    )
+    auth_proxy_networks: list[IPvAnyNetwork] = Field(
+        default_factory=_loopback,
+        description="Addresses the reverse proxy connects from. The header is ignored from "
+        "anywhere else, so nobody can claim to be signed in by sending it themselves.",
+    )
+
+    @model_validator(mode="after")
+    def _ports_differ(self) -> "Settings":
+        if self.metadata_port is not None and self.metadata_port == self.port:
+            raise ValueError("metadata_port must differ from port")
+        return self
 
     @model_validator(mode="after")
     def _lidarr_needs_a_key(self) -> "Settings":
         if self.lidarr_url is not None and self.lidarr_api_key is None:
             raise ValueError("lidarr_api_key is required when lidarr_url is set")
         return self
+
+    @property
+    def session_lifetime(self) -> timedelta:
+        return timedelta(days=self.session_days)
 
     @property
     def database_path(self) -> Path:

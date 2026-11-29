@@ -10,6 +10,7 @@ import mediafile
 import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
+from signing_in import sign_in
 
 from downbeet import cli
 from downbeet.app import create_app
@@ -445,13 +446,16 @@ class TestEndpointsAndCli:
     def api(self, tmp_path: Path, lidarr: FakeLidarr, library: Path) -> Iterator[TestClient]:
         app = create_app(Settings(data_dir=tmp_path / "data"))
         with TestClient(app) as client:
+            sign_in(app, client)
             app.state.backfill = backfill_runner(
                 Backfill(lidarr, app.state.mappings, PathMapper({LIDARR_ROOT: str(library)}), None)
             )
             yield client
 
     def test_without_lidarr_is_503(self, tmp_path: Path) -> None:
-        with TestClient(create_app(Settings(data_dir=tmp_path / "bare"))) as client:
+        app = create_app(Settings(data_dir=tmp_path / "bare"))
+        with TestClient(app) as client:
+            sign_in(app, client)
             assert client.post("/api/backfill").status_code == 503
             assert client.get("/api/backfill").status_code == 503
 

@@ -98,6 +98,7 @@ src/downbeet/
     proposals.py proposals waiting for review. A rejected one is never proposed again
     inbox.py    inbox items. One folder is one item, with every source that found it. Pass order
     library.py  the library index the scan replaces, listed and filtered without Lidarr
+    auth.py     accounts (argon2id), sessions and API tokens, stored as SHA-256 hashes
   lidarr/       Lidarr's v1 API, optional (on when DOWNBEET_LIDARR_URL is set). Never its database
     client.py   async client. Errors name the method and path only, never the API key
     models.py   pydantic models with only the fields Downbeet uses
@@ -108,6 +109,8 @@ src/downbeet/
   jobs.py       JobRunner and run_reporting, shared by the backfill and the proposal scan
   inbox.py      fills the inbox: InboxFeed (Lidarr scan, rejected proposals, webhook), FolderWatcher
   folders.py    check_folder against the tagging roots, shared by tagging and the inbox
+  auth.py       who's asking: session cookie, API token or trusted proxy header. require_user
+  ports.py      PortSplit, which keeps /metadata on DOWNBEET_METADATA_PORT when that's set
   library.py    library scan (Lidarr albums with files, one file read each) and queueing to the inbox
   tags.py       custom tags such as DISCOGS_RELEASE_ID, readable without beets
   handoff.py    after an apply, refreshes Lidarr or records a bridge mapping. Lidarr's view of matches
@@ -117,7 +120,8 @@ src/downbeet/
     supervisor.py spawns the worker, one call at a time, kills and replaces it on hang or crash
     service.py  folder checks against the tagging roots, in-memory jobs, events for SSE
     models.py   results shared by the worker and the API
-  api/          Downbeet's own HTTP API (admin endpoints, unauthenticated until #15)
+  api/          Downbeet's own HTTP API. Everything but health, auth and the webhook needs signing in
+    auth.py     /api/auth: status, first-run setup, sign in and out, password, users, API tokens
     health.py   /healthz. Lidarr problems are warnings with a 200, never a failed health check
     mappings.py /api/mappings, which asks for a refresh after each change
     backfill.py /api/backfill, which starts a backfill in the server and reports on it
@@ -126,7 +130,8 @@ src/downbeet/
     inbox.py    /api/inbox: list, next, add, skip, reopen, and the Lidarr webhook
     library.py  /api/library: list, artists, scan, queue
 tests/
-  conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
+  conftest.py   shared fixtures (settings, app, client signed in with a token, anonymous) and env
+                isolation. signing_in.py signs in clients a test builds itself
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)
 deploy/         example compose.yaml and .env for running beside Lidarr (docs/deploy.md)
 Dockerfile      multi-stage uv build, runs `downbeet serve` as UID 1000 by default

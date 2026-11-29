@@ -8,6 +8,7 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
+from signing_in import sign_in
 
 from downbeet import cli
 from downbeet.app import create_app
@@ -299,6 +300,7 @@ class TestEndpointsAndCli:
     def api(self, tmp_path: Path, refresh: RecordingRefresh) -> Iterator[TestClient]:
         app = create_app(Settings(data_dir=tmp_path / "data"))
         with TestClient(app) as client:
+            sign_in(app, client)
             app.state.propose = proposer_runner(
                 Proposer(FakeLidarr(recorded()), app.state.mappings, app.state.proposals)
             )
@@ -315,7 +317,9 @@ class TestEndpointsAndCli:
         raise AssertionError("scan never finished")
 
     def test_scan_needs_lidarr_but_review_does_not(self, tmp_path: Path) -> None:
-        with TestClient(create_app(Settings(data_dir=tmp_path / "bare"))) as client:
+        app = create_app(Settings(data_dir=tmp_path / "bare"))
+        with TestClient(app) as client:
+            sign_in(app, client)
             assert client.post("/api/proposals/scan").status_code == 503
             assert client.get("/api/proposals").json() == []
 

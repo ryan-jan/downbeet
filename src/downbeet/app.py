@@ -6,9 +6,10 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from downbeet import __version__, metadata
+from downbeet.api import auth as auth_api
 from downbeet.api import backfill as backfill_api
 from downbeet.api import health
 from downbeet.api import inbox as inbox_api
@@ -16,14 +17,17 @@ from downbeet.api import library as library_api
 from downbeet.api import mappings as mappings_api
 from downbeet.api import proposals as proposals_api
 from downbeet.api import tagging as tagging_api
+from downbeet.auth import LoginLimiter, require_user
 from downbeet.backfill import Backfill, backfill_runner
 from downbeet.handoff import LidarrHandoff
 from downbeet.inbox import FolderWatcher, InboxFeed, mark_from_tagging
 from downbeet.library import LibraryScan, library_scan_runner
 from downbeet.lidarr import LidarrClient, PathMapper, RefreshTrigger
+from downbeet.ports import PortSplit
 from downbeet.proposals import Proposer, proposer_runner
 from downbeet.settings import Settings
 from downbeet.store import Database, InboxRepository, MappingRepository, ProposalRepository
+from downbeet.store.auth import AuthRepository
 from downbeet.store.library import LibraryRepository
 from downbeet.tagging import worker as tagging_worker
 from downbeet.tagging.service import JobState, TaggingJob, TaggingService
@@ -58,6 +62,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.proposals = ProposalRepository(db)
         app.state.inbox = InboxRepository(db)
         app.state.library = LibraryRepository(db)
+        app.state.auth = AuthRepository(db)
+        app.state.login_limiter = LoginLimiter()
         app.state.upstream = metadata.UpstreamClient(
             str(settings.metadata_upstream_url),
             settings.metadata_upstream_timeout,
@@ -179,14 +185,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Downbeet", version=__version__, lifespan=lifespan)
     app.state.settings = settings
+    # Open: Lidarr can't sign in, and the UI asks who's signed in before anything else.
     app.include_router(health.router)
     app.include_router(metadata.router)
-    app.include_router(mappings_api.router)
-    app.include_router(backfill_api.router)
-    app.include_router(proposals_api.router)
-    app.include_router(inbox_api.router)
-    app.include_router(library_api.router)
-    app.include_router(tagging_api.router)
+    app.include_router(inbox_api.webhook_router)
+    app.include_router(auth_api.router)
+    # Everything else needs a session, an API token or a trusted proxy's header (#15).
+    signed_in = [Depends(require_user)]
+    for router in (
+        mappings_api.router,
+        backfill_api.router,
+        proposals_api.router,
+        inbox_api.router,
+        library_api.router,
+        tagging_api.router,
+    ):
+        app.include_router(router, dependencies=signed_in)
     # Last, so every API route above keeps priority over the UI's fallback.
     mount_ui(app)
+    if settings.metadata_port is not None:
+        app.add_middleware(PortSplit, metadata_port=settings.metadata_port)
     return app

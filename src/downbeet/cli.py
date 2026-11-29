@@ -15,6 +15,7 @@ import structlog
 import uvicorn
 from starlette.status import (
     HTTP_201_CREATED,
+    HTTP_401_UNAUTHORIZED,
     HTTP_409_CONFLICT,
     HTTP_422_UNPROCESSABLE_CONTENT,
 )
@@ -25,6 +26,8 @@ from downbeet.log import configure_logging
 from downbeet.settings import CONFIG_FILE_ENV, Settings
 
 DEFAULT_URL = "http://127.0.0.1:8338"
+# An API token from the UI's settings page. The admin API needs one (#15).
+TOKEN_ENV = "DOWNBEET_TOKEN"  # noqa: S105
 ORIGINS = ("backfill", "ui", "manual", "proposal")
 
 F = TypeVar("F", bound=Callable[..., Any])
@@ -50,15 +53,29 @@ def serve(config: Path | None) -> None:
     configure_logging(settings.log_level, settings.log_format)
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     structlog.get_logger(__name__).info(
-        "starting", version=__version__, host=settings.host, port=settings.port
-    )
-    uvicorn.run(
-        create_app(settings),
+        "starting",
+        version=__version__,
         host=settings.host,
         port=settings.port,
-        log_config=None,
-        log_level=settings.log_level.value.lower(),
+        metadata_port=settings.metadata_port,
     )
+
+    def uvicorn_config(port: int) -> uvicorn.Config:
+        return uvicorn.Config(
+            app,
+            host=settings.host,
+            port=port,
+            log_config=None,
+            log_level=settings.log_level.value.lower(),
+        )
+
+    app = create_app(settings)
+    main_config = uvicorn_config(settings.port)
+    # One server on both ports, so the app starts once. PortSplit decides what each port serves.
+    sockets = [main_config.bind_socket()]
+    if settings.metadata_port is not None:
+        sockets.append(uvicorn_config(settings.metadata_port).bind_socket())
+    uvicorn.Server(main_config).run(sockets=sockets)
 
 
 @main.command()
@@ -113,7 +130,9 @@ def _api(url: str) -> Iterator[ApiClient]:
     if ctx.obj is not None:
         yield ctx.obj
         return
-    with httpx.Client(base_url=url, timeout=30) as client:
+    token = os.environ.get(TOKEN_ENV, "").strip()
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    with httpx.Client(base_url=url, timeout=30, headers=headers) as client:
         try:
             # httpx's keyword-only parameters don't match the protocol's **kwargs for mypy.
             yield cast(ApiClient, client)
@@ -123,6 +142,13 @@ def _api(url: str) -> Iterator[ApiClient]:
 
 def _fail(response: ApiResponse) -> None:
     """Print the server's reason for refusing a request and exit."""
+    if response.status_code == HTTP_401_UNAUTHORIZED:
+        click.echo(
+            "Downbeet needs an API token. Create one under Settings in the UI and set "
+            f"{TOKEN_ENV}.",
+            err=True,
+        )
+        raise SystemExit(1)
     try:
         detail = response.json().get("detail", response.text)
     except ValueError:

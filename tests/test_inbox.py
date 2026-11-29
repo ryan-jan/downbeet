@@ -10,6 +10,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
+from signing_in import sign_in
 
 from downbeet.app import create_app
 from downbeet.inbox import FolderWatcher, InboxFeed, guess_from, mark_from_tagging
@@ -443,8 +444,9 @@ class TestWatchLoop:
             watch_stable_seconds=0,
             watch_poll_seconds=0.05,
         )
-        with TestClient(create_app(settings)) as client:
-            yield client
+        app = create_app(settings)
+        with TestClient(app) as client:
+            yield sign_in(app, client)
 
     def test_new_folders_show_up_in_the_inbox(self, app_with_watch: TestClient) -> None:
         for _ in range(100):

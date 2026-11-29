@@ -14,6 +14,7 @@ import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as MappingsRouteImport } from './routes/mappings'
 import { Route as ProposalsRouteImport } from './routes/proposals'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AlbumsItemIdRouteImport } from './routes/albums.$itemId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +42,11 @@ const ProposalsRoute = ProposalsRouteImport.update({
   path: '/proposals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AlbumsItemIdRoute = AlbumsItemIdRouteImport.update({
   id: '/albums/$itemId',
   path: '/albums/$itemId',
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/mappings': typeof MappingsRoute
   '/proposals': typeof ProposalsRoute
+  '/settings': typeof SettingsRoute
   '/albums/$itemId': typeof AlbumsItemIdRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/mappings': typeof MappingsRoute
   '/proposals': typeof ProposalsRoute
+  '/settings': typeof SettingsRoute
   '/albums/$itemId': typeof AlbumsItemIdRoute
 }
 export interface FileRoutesById {
@@ -70,15 +78,28 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/mappings': typeof MappingsRoute
   '/proposals': typeof ProposalsRoute
+  '/settings': typeof SettingsRoute
   '/albums/$itemId': typeof AlbumsItemIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/inbox' | '/library' | '/mappings' | '/proposals' | '/albums/$itemId'
+    | '/'
+    | '/inbox'
+    | '/library'
+    | '/mappings'
+    | '/proposals'
+    | '/settings'
+    | '/albums/$itemId'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/inbox' | '/library' | '/mappings' | '/proposals' | '/albums/$itemId'
+    | '/'
+    | '/inbox'
+    | '/library'
+    | '/mappings'
+    | '/proposals'
+    | '/settings'
+    | '/albums/$itemId'
   id:
     | '__root__'
     | '/'
@@ -86,6 +107,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/mappings'
     | '/proposals'
+    | '/settings'
     | '/albums/$itemId'
   fileRoutesById: FileRoutesById
 }
@@ -95,6 +117,7 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   MappingsRoute: typeof MappingsRoute
   ProposalsRoute: typeof ProposalsRoute
+  SettingsRoute: typeof SettingsRoute
   AlbumsItemIdRoute: typeof AlbumsItemIdRoute
 }
 
@@ -135,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProposalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/albums/$itemId': {
       id: '/albums/$itemId'
       path: '/albums/$itemId'
@@ -151,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   MappingsRoute: MappingsRoute,
   ProposalsRoute: ProposalsRoute,
+  SettingsRoute: SettingsRoute,
   AlbumsItemIdRoute: AlbumsItemIdRoute,
 }
 export const routeTree = rootRouteImport

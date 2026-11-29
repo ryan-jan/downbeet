@@ -5,6 +5,7 @@ from typing import Any
 import httpx
 import pytest
 from fastapi import FastAPI
+from signing_in import sign_in
 
 from downbeet.app import create_app
 from downbeet.settings import Settings
@@ -181,6 +182,7 @@ async def test_links_to_the_album_in_lidarr(tmp_path: Path) -> None:
             transport=httpx.ASGITransport(app=app), base_url="http://downbeet.test"
         ) as client,
     ):
+        sign_in(app, client)
         await client.post("/api/mappings", json=body())
 
         [listed] = (await client.get("/api/mappings")).json()

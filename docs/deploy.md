@@ -43,6 +43,12 @@ Downbeet reads environment variables prefixed `DOWNBEET_`.
 | `DOWNBEET_PATH_MAPPINGS` | `{}` | Lidarr's library path and where Downbeet sees it, as JSON, such as `{"/data/media/music": "/music"}`. |
 | `DOWNBEET_DATA_DIR` | `/data` | Where Downbeet keeps its database. Mount a volume here. |
 | `DOWNBEET_PORT` | `8338` | The port to listen on. |
+| `DOWNBEET_METADATA_PORT` | unset | Serve Lidarr's metadata API on this port instead of the main one. See below. |
+| `DOWNBEET_SESSION_DAYS` | `30` | How long a browser stays signed in. |
+| `DOWNBEET_COOKIE_SECURE` | automatic | Force the session cookie's Secure flag on or off. By default it's on over HTTPS, including behind a proxy that sends `X-Forwarded-Proto`. |
+| `DOWNBEET_AUTH_PROXY_HEADER` | unset | Trust this header, such as `Remote-User`, as the signed-in user. Off by default. |
+| `DOWNBEET_AUTH_PROXY_NETWORKS` | loopback | The addresses that header is trusted from, as a JSON list, such as `["172.18.0.0/16"]`. |
+| `DOWNBEET_TOKEN` | unset | An API token for the `downbeet` command. |
 | `DOWNBEET_REFRESH_DEBOUNCE_SECONDS` | `5` | How long to collect mapping changes before asking Lidarr to refresh the artists. |
 | `DOWNBEET_METADATA_UPSTREAM_URL` | `https://api.lidarr.audio/api/v0.4` | Lidarr's metadata server. |
 | `DOWNBEET_METADATA_INJECT` | `true` | `false` makes Downbeet a pure pass-through, for debugging. |
@@ -64,7 +70,6 @@ alone, mount the music read-only, because the bridge never writes to it. Tagging
 place, so it needs the music mounted read-write. The `/data` volume must be writable by that user.
 A bind mount to a directory that user owns is simplest.
 
-The admin API has no login yet, so publish the port on `127.0.0.1` only, as the example does.
 
 ### Check it's running
 
@@ -74,6 +79,29 @@ curl -s localhost:8338/healthz
 
 Expect `"lidarr": {"configured": true, "reachable": true, ...}`. The status is `warning` until the
 next step, because Lidarr still uses its own metadata server.
+
+### Sign in
+
+The UI and admin API need signing in, because Downbeet writes tags to your library and holds
+Lidarr's API key. Open `http://<host>:8338` straight away. With no accounts yet, the first visitor
+creates one, so do it before anyone else on your network can. That account can add others under
+Settings. Everyone with an account can do everything.
+
+The `downbeet` command needs an API token. Create one under Settings, put it in `.env` as
+`DOWNBEET_TOKEN`, and run `docker compose up -d` again so the container picks it up. Scripts send a
+token as `Authorization: Bearer <token>`.
+
+Lidarr's routes stay open, because Lidarr can't sign in. They're `/metadata`, `/healthz` and the
+webhook, which checks its own secret.
+
+#### Behind a reverse proxy with single sign-on
+
+If a proxy such as Authelia or oauth2-proxy already signs people in, Downbeet can trust the user
+header it sends. Set `DOWNBEET_AUTH_PROXY_HEADER` to the header's name, such as `Remote-User`, and
+`DOWNBEET_AUTH_PROXY_NETWORKS` to the addresses the proxy connects from. Downbeet ignores the header
+from anywhere else, so nobody can sign in by sending it themselves. Make sure Downbeet's port is only
+reachable through the proxy. A user the proxy signs in gets an account the first time, for their
+API tokens, and can't sign in without the proxy.
 
 ## 2. Point Lidarr at Downbeet
 
@@ -102,6 +130,16 @@ curl -s localhost:8338/healthz | jq '{status, lidarr}'
 
 The status should be `ok` with `"points_at_downbeet": true`. Searching for an artist in Lidarr should
 then show `GET /metadata/search` in `docker compose logs downbeet`.
+
+### A separate port for Lidarr
+
+Lidarr calls `/metadata` without credentials, so it's open whatever else needs signing in. It only
+passes Lidarr's metadata through with your mappings added, but you may still want it reachable from
+Lidarr alone. Set `DOWNBEET_METADATA_PORT`, such as `8339`, and point Lidarr at
+`http://downbeet:8339/metadata` instead. `/metadata` then only answers on that port, and the port
+serves nothing else but `/healthz`. Don't publish it at all if Lidarr shares Downbeet's Compose
+network, or restrict it to Lidarr's address with a firewall. `/healthz` warns if Lidarr still points
+at the main port.
 
 ## 3. Run the backfill
 
