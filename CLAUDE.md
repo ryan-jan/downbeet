@@ -23,10 +23,10 @@ uv run pre-commit install        # once per clone
 uv run pre-commit run --all-files
 ```
 
-CI (`.github/workflows/ci.yml`) runs the linter, formatter check and mypy once, and the tests on
-every supported Python version. It uses `uv sync --locked`, so commit `uv.lock` whenever
-dependencies change. Add dependencies with `uv add` (or `uv add --dev`) rather than editing
-`pyproject.toml` by hand.
+CI (`.github/workflows/ci.yml`) runs the linter, formatter check and mypy once, the tests on every
+supported Python version, and builds and smoke-tests the image. It uses `uv sync --locked`, so
+commit `uv.lock` whenever dependencies change. Add dependencies with `uv add` (or `uv add --dev`)
+rather than editing `pyproject.toml` by hand.
 
 ## Configuration
 
@@ -67,6 +67,8 @@ src/downbeet/
 tests/
   conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)
+deploy/         example compose.yaml and .env for running beside Lidarr (docs/deploy.md)
+Dockerfile      multi-stage uv build, runs `downbeet serve` as UID 1000 by default
 dev/            throwaway spike environments, excluded from ruff
 docs/spikes/    spike write-ups
 ```

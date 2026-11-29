@@ -41,3 +41,24 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: uv sync --locked
       - run: uv run pytest
+
+  image:
+    name: Build the container image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: downbeet:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test
+        run: |
+          docker run -d --name downbeet -p 8338:8338 downbeet:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8338/healthz && exit 0; sleep 1; done
+          docker logs downbeet
+          exit 1

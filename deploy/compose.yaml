@@ -1,0 +1,44 @@
+# Downbeet beside Lidarr. See docs/deploy.md.
+#
+#   cp .env.example .env    # then edit it
+#   docker compose up -d
+#
+# If you already run Lidarr, keep only the downbeet service, put it on Lidarr's network and use
+# your existing Lidarr API key.
+
+services:
+  lidarr:
+    # Pin Lidarr. Its metadata API is internal, so test Downbeet before upgrading.
+    image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls50
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+      # Lidarr reads its API key from here, so both services can share it from .env.
+      LIDARR__AUTH__APIKEY: ${LIDARR_API_KEY:?set LIDARR_API_KEY in .env}
+    volumes:
+      - ./lidarr-config:/config
+      - ${MUSIC_DIR:?set MUSIC_DIR in .env}:/data/media/music
+      - ${DOWNLOADS_DIR:-./downloads}:/downloads
+    ports:
+      - "8686:8686"
+    restart: unless-stopped
+
+  downbeet:
+    image: ghcr.io/ryan-jan/downbeet:${DOWNBEET_VERSION:-latest}
+    # Run as the user that owns the music. ./downbeet-data must be writable by it.
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      DOWNBEET_LIDARR_URL: http://lidarr:8686
+      DOWNBEET_LIDARR_API_KEY: ${LIDARR_API_KEY}
+      # Lidarr sees the library at /data/media/music, Downbeet at /music.
+      DOWNBEET_PATH_MAPPINGS: '{"/data/media/music": "/music"}'
+      DOWNBEET_LOG_LEVEL: ${DOWNBEET_LOG_LEVEL:-INFO}
+    volumes:
+      - ./downbeet-data:/data
+      # Downbeet only reads music.
+      - ${MUSIC_DIR}:/music:ro
+    ports:
+      # The admin API has no login yet, so keep it off other machines.
+      - "127.0.0.1:8338:8338"
+    restart: unless-stopped

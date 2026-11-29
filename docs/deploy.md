@@ -1,0 +1,171 @@
+# Deploying Downbeet beside Lidarr
+
+This guide sets up phase 1, the Lidarr bridge. When it's done, Lidarr matches files that beets
+tagged from Discogs or any other source to the release you chose, and you can turn it off again in
+one step.
+
+Downbeet sits between Lidarr and Lidarr's metadata server. It passes every response through and adds
+the IDs it has recorded to each release's `OldIds`. See the README for why that works.
+
+## What you need
+
+- Lidarr 3.1.6.5079. Other versions probably work, but see [Upgrading Lidarr](#upgrading-lidarr).
+- Docker with Compose.
+- Lidarr's API key, from Lidarr's Settings > General.
+- A library that beets has tagged. beets writes the chosen release's ID into the
+  `MUSICBRAINZ_ALBUMID` tag whatever the source, for example a Discogs release number. That's the
+  tag Lidarr reads and the one Downbeet learns from.
+
+## 1. Run the container
+
+The image is `ghcr.io/ryan-jan/downbeet`, tagged with each release's version (`0.1.0`), its minor
+version (`0.1`) and `latest`. Pin a version, such as `DOWNBEET_VERSION=0.1` in `.env`, and read the
+[release notes](https://github.com/ryan-jan/downbeet/releases) before moving to a new one.
+[`deploy/compose.yaml`](../deploy/compose.yaml) runs it beside a new Lidarr.
+
+```sh
+cd deploy
+cp .env.example .env    # set MUSIC_DIR, PUID, PGID and LIDARR_API_KEY
+docker compose up -d
+```
+
+With a Lidarr you already run, copy only the `downbeet` service into its Compose file, so both share
+a network, and set `LIDARR_API_KEY` to Lidarr's existing key.
+
+### Settings
+
+Downbeet reads environment variables prefixed `DOWNBEET_`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DOWNBEET_LIDARR_URL` | unset | Lidarr's address from Downbeet's container, such as `http://lidarr:8686`. Unset turns the Lidarr features off. |
+| `DOWNBEET_LIDARR_API_KEY` | unset | Lidarr's API key. Required with the URL. Never logged. |
+| `DOWNBEET_PATH_MAPPINGS` | `{}` | Lidarr's library path and where Downbeet sees it, as JSON, such as `{"/data/media/music": "/music"}`. |
+| `DOWNBEET_DATA_DIR` | `/data` | Where Downbeet keeps its database. Mount a volume here. |
+| `DOWNBEET_PORT` | `8338` | The port to listen on. |
+| `DOWNBEET_REFRESH_DEBOUNCE_SECONDS` | `5` | How long to collect mapping changes before asking Lidarr to refresh the artists. |
+| `DOWNBEET_METADATA_UPSTREAM_URL` | `https://api.lidarr.audio/api/v0.4` | Lidarr's metadata server. |
+| `DOWNBEET_METADATA_INJECT` | `true` | `false` makes Downbeet a pure pass-through, for debugging. |
+| `DOWNBEET_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. Logs are JSON on stdout. |
+
+### Users and volumes
+
+The container runs as UID and GID 1000 unless you set `user:` in Compose, or `--user`. Use the user
+that owns your music, which matters for NFS shares where root has no access. Mount the music
+read-only, because Downbeet never writes to it. The `/data` volume must be writable by that user. A
+bind mount to a directory that user owns is simplest.
+
+The admin API has no login yet, so publish the port on `127.0.0.1` only, as the example does.
+
+### Check it's running
+
+```sh
+curl -s localhost:8338/healthz
+```
+
+Expect `"lidarr": {"configured": true, "reachable": true, ...}`. The status is `warning` until the
+next step, because Lidarr still uses its own metadata server.
+
+## 2. Point Lidarr at Downbeet
+
+Lidarr 3.1.6's UI doesn't show the metadata source setting, so set it through Lidarr's API. Use the
+address Lidarr uses to reach Downbeet, which on a shared Compose network is the service name.
+
+```sh
+LIDARR=http://localhost:8686
+KEY=your-lidarr-api-key
+
+set_metadata_source() {
+  curl -fsS -H "X-Api-Key: $KEY" "$LIDARR/api/v1/config/metadataprovider" \
+    | jq --arg src "$1" '.metadataSource = $src' \
+    | curl -fsS -X PUT -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+        -d @- "$LIDARR/api/v1/config/metadataprovider/1"
+}
+
+set_metadata_source http://downbeet:8338/metadata
+```
+
+Check it worked.
+
+```sh
+curl -s localhost:8338/healthz | jq '{status, lidarr}'
+```
+
+The status should be `ok` with `"points_at_downbeet": true`. Searching for an artist in Lidarr should
+then show `GET /metadata/search` in `docker compose logs downbeet`.
+
+## 3. Run the backfill
+
+The backfill reads the release tag on every album Lidarr has files for. Where the files agree on a
+value other than the release Lidarr matched, it records the pair. It never writes to files and never
+overwrites a mapping. Start with a dry run.
+
+```sh
+docker compose exec downbeet downbeet backfill --dry-run
+```
+
+Each line shows an outcome, the album and the ID. `would_add` lines are what a real run records.
+`skipped` lines give a reason, such as files that disagree or have no tag. If every album is skipped
+with "can't read the files", check `DOWNBEET_PATH_MAPPINGS`.
+
+```sh
+docker compose exec downbeet downbeet backfill
+docker compose exec downbeet downbeet mappings list
+```
+
+Downbeet then asks Lidarr to refresh each artist that gained a mapping, a few seconds after the run.
+Lidarr's Activity > Tasks shows them as "Refresh Artist".
+
+You can also add a mapping by hand, for example for a release you know.
+
+```sh
+docker compose exec downbeet downbeet mappings add 3064618 --source discogs \
+  --release e9a123bd-711f-4e19-a06f-5aff5330daa8 \
+  --album 48140466-cff6-3222-bd55-63c27e43190d \
+  --artist 8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11
+```
+
+## 4. Confirm an album imports
+
+Pick an album whose files carry a Discogs release number in `MUSICBRAINZ_ALBUMID`, which now has a
+mapping. Import a copy of it. Put the copy in a folder Lidarr can see, named `Artist - Album (Year)`,
+and ask Lidarr to scan it.
+
+```sh
+curl -fsS -X POST -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"name": "DownloadedAlbumsScan", "path": "/downloads/Portishead - Dummy (1994)", "importMode": "Copy"}' \
+  "$LIDARR/api/v1/command"
+```
+
+It should import onto the release you mapped. In Lidarr, the album's selected release becomes that
+one. With Lidarr's log level at Debug (Settings > General > Logging), Lidarr's log shows
+`Selecting release from consensus ForeignReleaseId [<your ID>]` followed by the mapped release.
+Without Downbeet, the same files import onto whichever release Lidarr prefers, or not at all if
+anything else about them differs.
+
+## Rolling back
+
+Clear Lidarr's metadata source.
+
+```sh
+set_metadata_source ""
+```
+
+Lidarr returns to its own metadata server straight away. You can then stop Downbeet. Lidarr keeps the
+old IDs it has already stored until it next refreshes each artist, and then drops them. Nothing
+breaks in between. Those releases just keep matching the extra IDs for a while. Mappings stay in
+Downbeet's database, so pointing Lidarr back at Downbeet later restores them on the next refresh.
+
+## Upgrading Lidarr
+
+Downbeet implements Lidarr's metadata API, which is internal to Lidarr and not published. It has been
+stable for years, but a Lidarr release could change it. Pin Lidarr's image to an exact version, as the
+example does, and before upgrading:
+
+1. Run the new Lidarr version beside a copy of your configuration, pointed at Downbeet.
+2. Refresh an artist with a mapping and check that the release's old IDs reach Lidarr, by importing an
+   album as in step 4.
+3. Watch `docker compose logs downbeet` for upstream errors during the refresh.
+
+If something breaks after an upgrade, roll back as above. Lidarr then works as it did before
+Downbeet.

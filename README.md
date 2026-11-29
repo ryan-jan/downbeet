@@ -8,8 +8,9 @@ Downbeet works on its own as a front end for beets. It can also sit beside
 [Lidarr](https://lidarr.audio) and teach it about the releases you chose, so the two stop
 disagreeing about your library.
 
-> **Status:** design stage. Only the project skeleton runs so far, a server with a health check
-> and nothing else. This README is the design, and issues track the work as it starts.
+> **Status:** the Lidarr bridge works. [`docs/deploy.md`](docs/deploy.md) sets it up beside Lidarr
+> and explains how to turn it off again. Proposals for unmatched albums (#10) finish phase 1, and the
+> tagging UI is phase 2 and not started.
 > [`CLAUDE.md`](CLAUDE.md) explains how to run, test and lint the code.
 
 ## Why
