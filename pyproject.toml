@@ -11,6 +11,7 @@ dependencies = [
     "click>=8.5.1",
     "fastapi>=0.165.0",
     "httpx>=0.29.0",
+    "mediafile>=0.17.0",
     "platformdirs>=4.14.9",
     "pydantic-settings>=2.16.3",
     "structlog>=26.1.0",
@@ -40,6 +41,11 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PTH", "S", "T20
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# mediafile ships without type hints.
+module = ["mediafile"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

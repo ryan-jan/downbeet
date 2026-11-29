@@ -59,9 +59,11 @@ src/downbeet/
     models.py   pydantic models with only the fields Downbeet uses
     refresh.py  debounced, per-artist RefreshArtist after mapping changes
     paths.py    PathMapper between Lidarr's paths and Downbeet's
+  backfill.py   records mappings from the release tags of files Lidarr already matched (read only)
   api/          Downbeet's own HTTP API (admin endpoints, unauthenticated until #15)
     health.py   /healthz. Lidarr problems are warnings with a 200, never a failed health check
     mappings.py /api/mappings, which asks for a refresh after each change
+    backfill.py /api/backfill, which starts a backfill in the server and reports on it
 tests/
   conftest.py   shared fixtures (settings, app, async HTTP client with lifespan) and env isolation
   fixtures/     recorded upstream responses, kept byte-for-byte (excluded from whitespace hooks)

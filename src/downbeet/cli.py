@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,7 +13,11 @@ import click
 import httpx
 import structlog
 import uvicorn
-from starlette.status import HTTP_201_CREATED, HTTP_422_UNPROCESSABLE_CONTENT
+from starlette.status import (
+    HTTP_201_CREATED,
+    HTTP_409_CONFLICT,
+    HTTP_422_UNPROCESSABLE_CONTENT,
+)
 
 from downbeet import __version__
 from downbeet.app import create_app
@@ -175,3 +180,49 @@ def delete_mapping(url: str, source_id: str) -> None:
     with _api(url) as api:
         m = _checked(api.delete(_path(source_id)))
     click.echo(f"deleted: {m['source_id']} -> release {m['release_id']}")
+
+
+@main.command()
+@click.option("--dry-run", is_flag=True, help="Report what would be recorded, record nothing.")
+@click.option("--json", "as_json", is_flag=True, help="Print the final report as JSON.")
+@click.option("--poll", default=1.0, show_default=True, help="Seconds between progress checks.")
+@_url_option
+def backfill(url: str, dry_run: bool, as_json: bool, poll: float) -> None:
+    """Record the release tags of files Lidarr has already matched.
+
+    Runs inside Downbeet, which reads the files and asks Lidarr. Files are never written.
+    """
+    with _api(url) as api:
+        response = api.post("/api/backfill", params={"dry_run": "true"} if dry_run else None)
+        if response.status_code == HTTP_409_CONFLICT:
+            click.echo("A backfill is already running. Following it.", err=True)
+        else:
+            _checked(response)
+
+        last = None
+        while True:
+            report = _checked(api.get("/api/backfill"))
+            progress = (report["albums_seen"], report["albums_total"])
+            if progress != last:
+                click.echo(f"{progress[0]}/{progress[1]} albums", err=True)
+                last = progress
+            if report["state"] != "running":
+                break
+            time.sleep(poll)
+
+    if as_json:
+        click.echo(json.dumps(report, indent=2))
+    else:
+        for r in report["results"]:
+            line = f"{r['outcome']}\t{r['artist']} - {r['album']}"
+            if r.get("source_id"):
+                line += f"\t{r['source_id']}"
+            if r.get("reason"):
+                line += f"\t{r['reason']}"
+            click.echo(line)
+        counts = ", ".join(f"{name} {n}" for name, n in report["counts"].items() if n)
+        mode = "dry run" if report["dry_run"] else "backfill"
+        summary = f"{mode} {report['state']}: {report['albums_seen']} albums"
+        click.echo(f"{summary}. {counts}" if counts else summary)
+    if report["state"] == "failed":
+        raise click.ClickException(report.get("error") or "backfill failed")

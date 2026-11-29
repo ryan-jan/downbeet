@@ -179,6 +179,13 @@ directory, and the server Lidarr normally talks to is
 | 2. Tagging UI | Webhook inbox, multi-source candidate search through beets, choosing and writing, plugin steps. Usable without Lidarr. |
 | 3. Source-only releases | Turn a beets candidate that MusicBrainz doesn't have into an extra release of the right Lidarr album, so a pressing that only Discogs knows about becomes selectable in Lidarr. |
 
+The backfill runs inside Downbeet (`downbeet backfill`, or `POST /api/backfill`). For every album
+Lidarr has files for, it reads the release tag on those files through the path mapping. Where the
+files agree on a value other than the release Lidarr matched, it records the pair. It never writes to
+files and never overwrites an existing mapping, and `--dry-run` only reports. beets writes the chosen
+release's ID into `MUSICBRAINZ_ALBUMID` whatever the source, which is also the tag Lidarr reads, so
+that's the only tag that matters.
+
 Phase 1 is useful on its own for a library that beets has already tagged. Once the backfill has run,
 Lidarr matches every album whose tags carry a Discogs or other non-MusicBrainz ID to the release
 you recorded, including albums whose names or track lists differ too much to match on their own.
