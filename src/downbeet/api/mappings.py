@@ -18,6 +18,7 @@ from starlette.status import (
 )
 
 from downbeet.lidarr import RefreshTrigger
+from downbeet.settings import Settings
 from downbeet.store import (
     InvalidMapping,
     Mapping,
@@ -28,6 +29,17 @@ from downbeet.store import (
 )
 
 router = APIRouter(prefix="/api/mappings", tags=["mappings"])
+
+
+class MappingOut(Mapping):
+    lidarr_album_url: str | None = None
+
+
+def _out(request: Request, mapping: Mapping) -> MappingOut:
+    settings: Settings = request.app.state.settings
+    return MappingOut(
+        **mapping.model_dump(), lidarr_album_url=settings.lidarr_album_url(mapping.album_id)
+    )
 
 
 class Conflict(BaseModel):
@@ -54,18 +66,19 @@ def list_mappings(
     artist_id: str | None = None,
     release_id: str | None = None,
     source: str | None = None,
-) -> list[Mapping]:
-    return _repo(request).find(
+) -> list[MappingOut]:
+    found = _repo(request).find(
         album_id=album_id, artist_id=artist_id, release_id=release_id, source=source
     )
+    return [_out(request, m) for m in found]
 
 
 @router.get("/{source_id:path}", responses={404: {}})
-def get_mapping(request: Request, source_id: str) -> Mapping:
+def get_mapping(request: Request, source_id: str) -> MappingOut:
     mapping = _repo(request).get(source_id)
     if mapping is None:
         raise HTTPException(HTTP_404_NOT_FOUND, str(MappingNotFound(source_id)))
-    return mapping
+    return _out(request, mapping)
 
 
 @router.post(

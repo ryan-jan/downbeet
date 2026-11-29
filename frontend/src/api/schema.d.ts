@@ -1100,6 +1100,33 @@ export interface components {
              */
             updated_at: string;
         };
+        /** MappingOut */
+        MappingOut: {
+            /** Album Id */
+            album_id: string;
+            /** Artist Id */
+            artist_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Lidarr Album Url */
+            lidarr_album_url?: string | null;
+            /** @default manual */
+            origin: components["schemas"]["Origin"];
+            /** Release Id */
+            release_id: string;
+            /** Source */
+            source: string;
+            /** Source Id */
+            source_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /**
          * MatchHow
          * @enum {string}
@@ -1268,6 +1295,43 @@ export interface components {
             folder: string;
             /** Id */
             id: number;
+            /** Reasons */
+            reasons: string;
+            /** Release Id */
+            release_id: string;
+            /** Score */
+            score: number | null;
+            /** Source */
+            source: string;
+            /** Source Id */
+            source_id: string;
+            status: components["schemas"]["ProposalStatus"];
+        };
+        /** ProposalOut */
+        ProposalOut: {
+            /** Album Id */
+            album_id: string;
+            /** Album Title */
+            album_title: string;
+            /** Artist Id */
+            artist_id: string;
+            /** Artist Name */
+            artist_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at?: string | null;
+            /** File Count */
+            file_count: number;
+            /** Folder */
+            folder: string;
+            /** Id */
+            id: number;
+            /** Lidarr Album Url */
+            lidarr_album_url?: string | null;
             /** Reasons */
             reasons: string;
             /** Release Id */
@@ -1975,7 +2039,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Mapping"][];
+                    "application/json": components["schemas"]["MappingOut"][];
                 };
             };
             /** @description Validation Error */
@@ -2056,7 +2120,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Mapping"];
+                    "application/json": components["schemas"]["MappingOut"];
                 };
             };
             /** @description Not Found */
@@ -2132,7 +2196,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Proposal"][];
+                    "application/json": components["schemas"]["ProposalOut"][];
                 };
             };
             /** @description Validation Error */

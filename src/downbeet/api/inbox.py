@@ -60,9 +60,7 @@ def _repo(request: Request) -> InboxRepository:
 
 def _out(request: Request, item: InboxItem) -> InboxItemOut:
     settings: Settings = request.app.state.settings
-    url = None
-    if settings.lidarr_url is not None and item.guess_album_id:
-        url = f"{str(settings.lidarr_url).rstrip('/')}/album/{item.guess_album_id}"
+    url = settings.lidarr_album_url(item.guess_album_id)
     return InboxItemOut(**item.model_dump(), lidarr_album_url=url)
 
 

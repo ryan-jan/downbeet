@@ -157,7 +157,10 @@ anything else about them differs.
 The backfill only covers albums Lidarr has matched. For the files it couldn't place, Downbeet asks
 Lidarr what it would import from each folder. Where Lidarr picks an album and release but turns it
 down only on the album score, partly because of the album ID, Downbeet proposes the files' tag value
-as a mapping for that release. Nothing is recorded or imported until you accept a proposal.
+as a mapping for that release. Nothing is recorded or imported until you accept a proposal. The
+browser UI's Proposals page does the same as these commands, with "Scan Lidarr" and checkboxes to
+accept or reject several at once. Its Mappings page lists every recorded ID, with a link to the album
+in Lidarr.
 
 ```sh
 docker compose exec downbeet downbeet propose

@@ -1,9 +1,13 @@
 from collections.abc import Iterable
+from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
 from fastapi import FastAPI
+
+from downbeet.app import create_app
+from downbeet.settings import Settings
 
 ARTIST = "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11"
 ALBUM = "48140466-cff6-3222-bd55-63c27e43190d"
@@ -31,7 +35,7 @@ async def test_add_list_get_delete(client: httpx.AsyncClient) -> None:
     assert [m["source_id"] for m in listed.json()] == ["3064618"]
 
     fetched = await client.get("/api/mappings/3064618")
-    assert fetched.json() == created.json()
+    assert fetched.json() == {**created.json(), "lidarr_album_url": None}
 
     deleted = await client.delete("/api/mappings/3064618")
     assert deleted.status_code == 200
@@ -164,3 +168,21 @@ async def test_rejected_changes_ask_for_nothing(
     await client.delete("/api/mappings/nope")
 
     assert refresh.requested == [[ARTIST]]
+
+
+async def test_links_to_the_album_in_lidarr(tmp_path: Path) -> None:
+    settings = Settings(
+        data_dir=tmp_path, lidarr_url="http://lidarr:8686/", lidarr_api_key="test-api-key"
+    )
+    app = create_app(settings)
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://downbeet.test"
+        ) as client,
+    ):
+        await client.post("/api/mappings", json=body())
+
+        [listed] = (await client.get("/api/mappings")).json()
+
+    assert listed["lidarr_album_url"] == f"http://lidarr:8686/album/{ALBUM}"

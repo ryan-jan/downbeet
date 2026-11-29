@@ -130,6 +130,12 @@ class Settings(BaseSettings):
     def database_path(self) -> Path:
         return self.data_dir / "downbeet.db"
 
+    def lidarr_album_url(self, album_id: str | None) -> str | None:
+        """The album's page in Lidarr's own UI, from its MusicBrainz release group ID."""
+        if self.lidarr_url is None or not album_id:
+            return None
+        return f"{str(self.lidarr_url).rstrip('/')}/album/{album_id}"
+
     @property
     def effective_tagging_roots(self) -> list[Path]:
         if self.tagging_roots:

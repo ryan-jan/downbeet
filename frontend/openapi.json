@@ -1365,6 +1365,70 @@
         "title": "Mapping",
         "type": "object"
       },
+      "MappingOut": {
+        "additionalProperties": false,
+        "properties": {
+          "album_id": {
+            "title": "Album Id",
+            "type": "string"
+          },
+          "artist_id": {
+            "title": "Artist Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "lidarr_album_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lidarr Album Url"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin",
+            "default": "manual"
+          },
+          "release_id": {
+            "title": "Release Id",
+            "type": "string"
+          },
+          "source": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+            "title": "Source",
+            "type": "string"
+          },
+          "source_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "source",
+          "release_id",
+          "album_id",
+          "artist_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MappingOut",
+        "type": "object"
+      },
       "MatchHow": {
         "enum": [
           "link",
@@ -1845,6 +1909,114 @@
           "created_at"
         ],
         "title": "Proposal",
+        "type": "object"
+      },
+      "ProposalOut": {
+        "properties": {
+          "album_id": {
+            "title": "Album Id",
+            "type": "string"
+          },
+          "album_title": {
+            "title": "Album Title",
+            "type": "string"
+          },
+          "artist_id": {
+            "title": "Artist Id",
+            "type": "string"
+          },
+          "artist_name": {
+            "title": "Artist Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "file_count": {
+            "title": "File Count",
+            "type": "integer"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lidarr_album_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lidarr Album Url"
+          },
+          "reasons": {
+            "title": "Reasons",
+            "type": "string"
+          },
+          "release_id": {
+            "title": "Release Id",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          }
+        },
+        "required": [
+          "source_id",
+          "source",
+          "release_id",
+          "album_id",
+          "artist_id",
+          "artist_name",
+          "album_title",
+          "folder",
+          "file_count",
+          "score",
+          "reasons",
+          "id",
+          "status",
+          "created_at"
+        ],
+        "title": "ProposalOut",
         "type": "object"
       },
       "ProposalStatus": {
@@ -2358,7 +2530,7 @@
   },
   "info": {
     "title": "Downbeet",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3094,7 +3266,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Mapping"
+                    "$ref": "#/components/schemas/MappingOut"
                   },
                   "title": "Response List Mappings Api Mappings Get",
                   "type": "array"
@@ -3241,7 +3413,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Mapping"
+                  "$ref": "#/components/schemas/MappingOut"
                 }
               }
             },
@@ -3287,7 +3459,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/Proposal"
+                    "$ref": "#/components/schemas/ProposalOut"
                   },
                   "title": "Response List Proposals Api Proposals Get",
                   "type": "array"

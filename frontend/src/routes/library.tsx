@@ -1,12 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ListPlusIcon, Loader2Icon, LibraryIcon, RefreshCwIcon, SearchIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ListPlusIcon, LibraryIcon, SearchIcon } from 'lucide-react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 
 import type { LibraryAlbum } from '@/api/client'
-import { api, ApiError, unwrap } from '@/api/client'
+import { api, unwrap } from '@/api/client'
 import { StateBadge } from '@/components/badges'
+import { ScanButton } from '@/components/scan-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -36,6 +37,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { plural } from '@/lib/utils'
 import { describeReleaseTag, PAGE_SIZE, sourceFilter, type TaggedFrom } from '@/lib/library'
 
 type Search = { q?: string; artist?: number; from?: TaggedFrom; page?: number }
@@ -93,7 +95,7 @@ function LibraryPage() {
             Lidarr's albums with files, as the last scan found them. Queue any of them to tag again.
           </p>
         </div>
-        <ScanButton scannedAt={listing.data?.scanned_at} />
+        <LibraryScan scannedAt={listing.data?.scanned_at} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -217,54 +219,24 @@ function SearchBox({ initial, onSearch }: { initial: string; onSearch: (text: st
   )
 }
 
-function ScanButton({ scannedAt }: { scannedAt?: string | null }) {
-  const queryClient = useQueryClient()
-  const status = useQuery({
-    queryKey: ['library', 'scan'],
-    queryFn: () => unwrap(api.GET('/api/library/scan')),
-    retry: false,
-    // Poll only while a scan runs.
-    refetchInterval: (query) => (query.state.data?.state === 'running' ? 1000 : false),
-  })
-  const running = status.data?.state === 'running'
-  // When a scan this page watched finishes, say how it went and show the new index.
-  const wasRunning = useRef(false)
-  useEffect(() => {
-    if (running) {
-      wasRunning.current = true
-      return
-    }
-    if (!wasRunning.current || !status.data) return
-    wasRunning.current = false
-    queryClient.invalidateQueries({ queryKey: ['library'] })
-    if (status.data.state === 'failed') toast.error(status.data.error ?? 'The library scan failed')
-    else {
-      const n = status.data.albums_seen
-      toast.success(`Scanned ${n} ${n === 1 ? 'album' : 'albums'}`)
-    }
-  }, [running, status.data, queryClient])
-  const start = useMutation({
-    mutationFn: () => unwrap(api.POST('/api/library/scan')),
-    onSuccess: (report) => queryClient.setQueryData(['library', 'scan'], report),
-    onError: (error) => toast.error(error.message),
-  })
-
-  if (status.error instanceof ApiError && status.error.status === 503) {
-    return <p className="text-sm text-muted-foreground">Connect Lidarr to list its library.</p>
-  }
+function LibraryScan({ scannedAt }: { scannedAt?: string | null }) {
   return (
     <div className="flex items-center gap-3">
-      {scannedAt && !running && (
+      {scannedAt && (
         <span className="hidden text-sm text-muted-foreground sm:inline">
           Scanned {new Date(scannedAt).toLocaleString()}
         </span>
       )}
-      <Button variant="outline" onClick={() => start.mutate()} disabled={running || start.isPending}>
-        {running ? <Loader2Icon className="animate-spin" /> : <RefreshCwIcon />}
-        {running
-          ? `Scanning ${status.data?.albums_seen ?? 0} / ${status.data?.albums_total || '…'}`
-          : 'Scan library'}
-      </Button>
+      <ScanButton
+        queryKey={['library', 'scan']}
+        status={() => unwrap(api.GET('/api/library/scan'))}
+        start={() => unwrap(api.POST('/api/library/scan'))}
+        label="Scan library"
+        progress={(r) => `Scanning ${r.albums_seen} / ${r.albums_total || '…'}`}
+        finished={(r) => `Scanned ${plural(r.albums_seen, 'album')}`}
+        refreshes={[['library']]}
+        unavailable="Connect Lidarr to list its library."
+      />
     </div>
   )
 }

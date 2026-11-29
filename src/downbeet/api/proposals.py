@@ -22,6 +22,7 @@ from downbeet.inbox import InboxFeed
 from downbeet.jobs import JobRunner
 from downbeet.lidarr import RefreshTrigger
 from downbeet.proposals import ProposeReport
+from downbeet.settings import Settings
 from downbeet.store import (
     InvalidMapping,
     MappingConflict,
@@ -36,6 +37,17 @@ from downbeet.store import (
 )
 
 router = APIRouter(prefix="/api/proposals", tags=["proposals"])
+
+
+class ProposalOut(Proposal):
+    lidarr_album_url: str | None = None
+
+
+def _out(request: Request, proposal: Proposal) -> ProposalOut:
+    settings: Settings = request.app.state.settings
+    return ProposalOut(
+        **proposal.model_dump(), lidarr_album_url=settings.lidarr_album_url(proposal.album_id)
+    )
 
 
 class StatusFilter(StrEnum):
@@ -95,9 +107,9 @@ async def scan_status(request: Request) -> ProposeReport:
 @router.get("")
 def list_proposals(
     request: Request, status: Annotated[StatusFilter, Query()] = StatusFilter.PENDING
-) -> list[Proposal]:
+) -> list[ProposalOut]:
     wanted = None if status is StatusFilter.ALL else ProposalStatus(status.value)
-    return _proposals(request).find(wanted)
+    return [_out(request, p) for p in _proposals(request).find(wanted)]
 
 
 def _decide(request: Request, proposal_id: int, accept: bool) -> Proposal:

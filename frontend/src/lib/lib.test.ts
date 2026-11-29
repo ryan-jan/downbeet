@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import type { MappingOut } from '@/api/client'
+
 import { applyFields, candidateKey } from './confirm'
 import { describeReleaseTag, sourceFilter } from './library'
+import { filterMappings } from './mappings'
 import { formatLength, lengthsDiffer, shortFolder, titleChange } from './compare'
 import { parseReleaseId } from './ids'
 
@@ -102,5 +105,23 @@ describe('library', () => {
       'MusicBrainz, Discogs 3064618',
     )
     expect(describeReleaseTag({ ...album, read_error: 'OSError' }).tone).toBe('warn')
+  })
+})
+
+describe('filterMappings', () => {
+  const mapping = (source_id: string, origin: MappingOut['origin']) => ({
+    source_id,
+    origin,
+    release_id: 'e9a123bd-711f-4e19-a06f-5aff5330daa8',
+    album_id: '48140466-cff6-3222-bd55-63c27e43190d',
+    artist_id: '8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11',
+  })
+  const all = [mapping('3064618', 'backfill'), mapping('1234', 'ui')]
+
+  it('matches source IDs and MusicBrainz IDs, by origin', () => {
+    expect(filterMappings(all, '').length).toBe(2)
+    expect(filterMappings(all, '306').map((m) => m.source_id)).toEqual(['3064618'])
+    expect(filterMappings(all, '48140466').length).toBe(2)
+    expect(filterMappings(all, '', 'ui').map((m) => m.source_id)).toEqual(['1234'])
   })
 })
