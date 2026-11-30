@@ -168,6 +168,10 @@ class LidarrClient:
             body["filter"] = "matched"
         return Command.model_validate(await self._request("POST", "/command", json=body))
 
+    async def commands(self) -> list[Command]:
+        """Commands queued, running or recently finished, including those Lidarr queued itself."""
+        return self._many(Command, await self._request("GET", "/command"))
+
     async def command(self, command_id: int) -> Command:
         return Command.model_validate(await self._request("GET", f"/command/{command_id}"))
 

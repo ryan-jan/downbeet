@@ -279,7 +279,9 @@ IDs, the Discogs release ID goes into a `DISCOGS_RELEASE_ID` tag, and Downbeet a
 the artist so it matches the files itself. Downbeet refuses a release whose track count or track
 lengths don't fit the files, before it writes anything. With no MusicBrainz equivalent, the files
 keep the Discogs ID in the MusicBrainz tags. If Lidarr has the album, choose which of its releases
-they are, and Downbeet records a mapping for the bridge and refreshes the artist.
+they are, and Downbeet records a mapping for the bridge and refreshes the artist. Either way it waits
+for the rescans Lidarr queues itself, and only asks for one of the album's folder if files are still
+unmatched afterwards, because two rescans of the same new files make Lidarr fail one of them.
 
 * **Lidarr's unmatched albums.** Whenever you run `downbeet propose`, and every
   `DOWNBEET_LIDARR_SCAN_INTERVAL_MINUTES` if you set it, Downbeet asks Lidarr what it would do with

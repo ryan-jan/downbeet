@@ -55,6 +55,12 @@ Lidarr's own rescan was walking the folder. Lidarr's command history (`GET /api/
 the overlap. The handoff should wait for Lidarr's own rescan and only send one when files are still
 unmatched. Tracked in #21.
 
+Working on #21 showed that Lidarr runs rescans side by side, and that its root folder watcher queues
+another one (the `known` filter, no artist) when files change. Any two rescans of the same new files
+can collide, not only the one after a refresh. The fix waits until no rescan covering the album's
+folder is queued or running. A folder-scoped rescan can also fail the same way when two folders hold
+files tagged with the same release, which is a Lidarr bug that Downbeet can't avoid.
+
 ## Reproducing
 
 ```sh

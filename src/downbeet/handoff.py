@@ -3,20 +3,22 @@
 After an apply, files with real MusicBrainz IDs only need Lidarr to look again. Files tagged from
 another source with no MusicBrainz equivalent go through the bridge instead, with a mapping from the
 source ID to the Lidarr release the user chose (ADR 0002). Either way Lidarr refreshes the artist,
-so it has the release and any old IDs, and then rescans the album's folder. A refresh alone doesn't
-rescan files whose metadata didn't change.
+so it has the release and any old IDs, and then rescans the album's folder. Lidarr queues rescans
+of its own, after a refresh that changes metadata and when it sees files change, so Downbeet waits
+for those and only rescans when files are still unmatched. A refresh alone doesn't rescan files
+whose metadata didn't change.
 """
 
 import asyncio
 from collections.abc import Callable, Iterable
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Protocol
 
 import structlog
 from pydantic import BaseModel
 
 from downbeet.lidarr.client import LidarrError
-from downbeet.lidarr.models import Album, Artist, Command
+from downbeet.lidarr.models import Album, Artist, Command, ManualImportItem
 from downbeet.lidarr.paths import PathMapper
 from downbeet.store.mappings import MappingError, MappingRepository, NewMapping, Origin
 from downbeet.tagging.models import (
@@ -40,6 +42,8 @@ class HandoffClient(Protocol):
     async def rescan_folders(
         self, folders: Iterable[str], *, unmatched_too: bool = False
     ) -> Command: ...
+    async def commands(self) -> list[Command]: ...
+    async def manual_import(self, folder: str) -> list[ManualImportItem]: ...
 
 
 # How long to wait for Lidarr to refresh an artist before rescanning anyway.
@@ -151,12 +155,35 @@ class LidarrHandoff:
             if artist is None:
                 return ["Lidarr doesn't have the artist, so it wasn't asked to match the files."]
             progress("asking Lidarr to refresh the artist")
-            command = await self._client.refresh_artist(artist.id)
+            refresh = await self._client.refresh_artist(artist.id)
+            lidarr_rescanned = False
             try:
                 async with asyncio.timeout(self._refresh_time_limit):
-                    command = await self._client.wait_for_command(command.id, poll=self._poll)
+                    refresh = await self._client.wait_for_command(refresh.id, poll=self._poll)
+                    lidarr_rescanned = await self._wait_for_lidarrs_rescans(
+                        artist.id, lidarr_folder, progress
+                    )
             except TimeoutError:
+                if refresh.finished:
+                    # Another rescan now would race Lidarr's, which is still walking the folder.
+                    log.warning("Lidarr's own rescan is taking a while", folder=lidarr_folder)
+                    return [
+                        f"Asked Lidarr to refresh {artist.artist_name}. It's still rescanning, "
+                        f"and should match the files in {lidarr_folder} when it's done."
+                    ]
                 log.warning("Lidarr's artist refresh is taking a while", artist=artist.artist_name)
+            if lidarr_rescanned:
+                progress("checking for files Lidarr hasn't matched")
+                if not await self._client.manual_import(lidarr_folder):
+                    log.info(
+                        "Lidarr's own rescan matched the files",
+                        artist=artist.artist_name,
+                        folder=lidarr_folder,
+                    )
+                    return [
+                        f"Asked Lidarr to refresh {artist.artist_name}. Its own rescan matched "
+                        f"the files in {lidarr_folder}."
+                    ]
             progress("asking Lidarr to rescan the folder")
             # Lidarr may have scanned the files before, unmatched, so it must look again.
             await self._client.rescan_folders([lidarr_folder], unmatched_too=True)
@@ -167,11 +194,45 @@ class LidarrHandoff:
             "asked Lidarr to refresh and rescan",
             artist=artist.artist_name,
             folder=lidarr_folder,
-            refresh=command.status,
+            refresh=refresh.status,
         )
         return [
             f"Asked Lidarr to refresh {artist.artist_name} and rescan {lidarr_folder}, so it "
             "matches the files."
+        ]
+
+    async def _wait_for_lidarrs_rescans(
+        self, artist_id: int, lidarr_folder: str, progress: Progress
+    ) -> bool:
+        """Wait until no rescan of Lidarr's own covers the folder. Returns whether one ran.
+
+        Lidarr queues its own rescans, after a refresh that changes an album's metadata and when
+        its root folder watcher sees files change. It runs rescans side by side, and two scanning
+        the same new files both try to add them, which fails on Lidarr's unique track file paths.
+        """
+        waited = False
+        while running := await self._rescans_covering(artist_id, lidarr_folder):
+            if not waited:
+                progress("waiting for Lidarr's own rescan")
+            waited = True
+            for command in running:
+                await self._client.wait_for_command(command.id, poll=self._poll)
+            # One rescan finishing can be followed by another, so look again after a moment.
+            await asyncio.sleep(self._poll)
+        return waited
+
+    async def _rescans_covering(self, artist_id: int, lidarr_folder: str) -> list[Command]:
+        folder = PurePosixPath(lidarr_folder)
+        return [
+            c
+            for c in await self._client.commands()
+            if c.name == "RescanFolders"
+            and not c.finished
+            and (
+                not (folders := c.body.get("folders"))
+                or any(folder.is_relative_to(f) for f in folders)
+            )
+            and (not (artists := c.body.get("artistIds")) or artist_id in artists)
         ]
 
     async def _bridge(

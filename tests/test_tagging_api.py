@@ -10,7 +10,15 @@ import pytest
 from fastapi import FastAPI
 
 from downbeet.handoff import LidarrHandoff
-from downbeet.lidarr import Album, AlbumRelease, Artist, Command, LidarrUnavailable, PathMapper
+from downbeet.lidarr import (
+    Album,
+    AlbumRelease,
+    Artist,
+    Command,
+    LidarrUnavailable,
+    ManualImportItem,
+    PathMapper,
+)
 from downbeet.tagging import worker
 from downbeet.tagging.models import (
     ApplyResult,
@@ -495,6 +503,12 @@ class FakeLidarr:
         assert unmatched_too, "a retagged folder needs its unmatched files looked at again"
         self.rescanned += folders
         return Command(id=99, name="RescanFolders", status="queued")
+
+    async def commands(self) -> list[Command]:
+        return []
+
+    async def manual_import(self, folder: str) -> list[ManualImportItem]:
+        return []
 
 
 @pytest.fixture
