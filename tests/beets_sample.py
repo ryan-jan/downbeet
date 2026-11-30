@@ -11,6 +11,7 @@ import mediafile
 
 AUDIO = Path(__file__).parent / "fixtures" / "audio"
 RECORDED = Path(__file__).parent / "fixtures" / "beets" / "dummy.yaml.gz"
+RECORDED_EXTRA = Path(__file__).parent / "fixtures" / "beets" / "discogs-6016116.yaml.gz"
 
 TRACKS = [
     "Mysterons",
@@ -31,6 +32,11 @@ MUSICBRAINZ_JAPAN = "e9a123bd-711f-4e19-a06f-5aff5330daa8"
 # ten tracks, so it can't lend its IDs to the eleven-track Japanese pressing.
 DISCOGS_UK_CD = "11178006"
 MUSICBRAINZ_UK_CD = "87888070-1b25-4830-aebc-dee490058b74"
+# The 2014 UK vinyl reissue, which has no MusicBrainz equivalent. It drops It's a Fire, numbers its
+# tracks A1 to B5 and gives no lengths, so it's the extra release tests' case (#23).
+DISCOGS_UK_VINYL = "6016116"
+PORTISHEAD = "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11"
+DUMMY = "48140466-cff6-3222-bd55-63c27e43190d"
 # Recorded Discogs URLs carry this in place of the real token.
 DISCOGS_TOKEN = "test-discogs-token"  # noqa: S105
 

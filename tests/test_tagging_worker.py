@@ -19,6 +19,7 @@ import mediafile
 import pytest
 import responses
 
+from downbeet.release_builder import AlbumRecordings, KnownRecording
 from downbeet.tagging import worker
 from downbeet.tagging.models import MatchHow
 from downbeet.tagging.supervisor import WorkerInit, WorkerState, WorkerSupervisor
@@ -324,6 +325,74 @@ class TestDiscFolders:
             worker.apply(str(two_discs), "Discogs", beets_sample.DISCOGS_JAPAN)
 
         assert mediafile.MediaFile(two_discs / "Bonus" / "01.flac").mb_albumid is None
+
+
+@pytest.fixture
+def recorded_vinyl(tmp_path: Path) -> Iterator[responses.RequestsMock]:
+    plain = tmp_path / "vinyl.yaml"
+    plain.write_bytes(gzip.decompress(beets_sample.RECORDED_EXTRA.read_bytes()))
+    with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
+        mock._add_from_file(file_path=plain)
+        yield mock
+
+
+MYSTERONS = "b5d7d380-f43a-4c1f-a5de-694150b093ac"
+
+
+@pytest.mark.usefixtures("beets", "recorded_vinyl")
+class TestExtraRelease:
+    """Discogs 6016116, the 2014 UK vinyl: no MusicBrainz equivalent, sides A and B, no lengths."""
+
+    recordings = AlbumRecordings(
+        album_id=DUMMY,
+        artist_id=PORTISHEAD,
+        by_title={"mysterons": KnownRecording(id=MYSTERONS, duration_ms=306_200)},
+    )
+
+    def test_builds_the_release_lidarr_is_shown(self) -> None:
+        steps: list[str] = []
+
+        release = worker.extra_release(
+            "Discogs", beets_sample.DISCOGS_UK_VINYL, self.recordings, progress=steps.append
+        )
+
+        assert steps == ["reading the Discogs release"]
+        assert (release.id, release.title, release.country, release.label) == (
+            "6016116",
+            "Dummy",
+            ["United Kingdom"],
+            ["Go! Beat"],
+        )
+        assert [(m.position, m.format) for m in release.media] == [(1, "Vinyl")]
+        assert release.release_date is not None
+        assert release.release_date.startswith("2014")
+        assert release.track_count == 10
+        assert [t.track_number for t in release.tracks] == [
+            *(f"A{n}" for n in range(1, 6)),
+            *(f"B{n}" for n in range(1, 6)),
+        ]
+        assert [t.track_position for t in release.tracks] == list(range(1, 11))
+        assert "It's a Fire" not in [t.track_name for t in release.tracks]
+        assert {t.medium_number for t in release.tracks} == {1}
+
+    def test_borrows_what_discogs_doesnt_have(self) -> None:
+        release = worker.extra_release("Discogs", beets_sample.DISCOGS_UK_VINYL, self.recordings)
+
+        mysterons, *rest = release.tracks
+        assert (mysterons.recording_id, mysterons.duration_ms) == (MYSTERONS, 306_200)
+        # No lengths on Discogs, and nothing to borrow for these.
+        assert {t.duration_ms for t in rest} == {0}
+        assert all(t.artist_id == PORTISHEAD for t in release.tracks)
+
+    def test_the_same_release_gets_the_same_ids(self) -> None:
+        first = worker.extra_release("Discogs", beets_sample.DISCOGS_UK_VINYL, self.recordings)
+        again = worker.extra_release("Discogs", beets_sample.DISCOGS_UK_VINYL, self.recordings)
+
+        assert [t.id for t in first.tracks] == [t.id for t in again.tracks]
+
+    def test_a_musicbrainz_release_needs_none(self) -> None:
+        with pytest.raises(worker.TaggingError, match="already in Lidarr"):
+            worker.extra_release("MusicBrainz", beets_sample.MUSICBRAINZ_JAPAN, self.recordings)
 
 
 @pytest.mark.usefixtures("beets")

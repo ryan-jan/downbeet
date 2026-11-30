@@ -9,7 +9,7 @@ beets writes it into the MusicBrainz album ID tag, so files tagged from the sour
 import json
 import sqlite3
 from datetime import datetime
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_pascal
@@ -79,7 +79,7 @@ class ReleaseSnapshot(LidarrShape):
             raise ValueError("track IDs must be unique")
         return self
 
-    def to_lidarr(self) -> dict[str, object]:
+    def to_lidarr(self) -> dict[str, Any]:
         return self.model_dump(mode="json", by_alias=True)
 
 

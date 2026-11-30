@@ -23,6 +23,8 @@ from pathlib import Path
 from typing import Any
 
 from downbeet.folders import InvalidFolder, album_files, is_disc_folder
+from downbeet.release_builder import AlbumRecordings, SourceAlbum, SourceTrack, build_release
+from downbeet.store.extra_releases import ReleaseSnapshot
 from downbeet.tagging.models import (
     ApplyResult,
     Candidate,
@@ -388,6 +390,56 @@ def match_musicbrainz(
                 matches += _searched(mb, " AND ".join(terms), MatchHow.CATALOGUE_NUMBER)
     unique = list({m.id: m for m in matches}.values())[:MAX_MATCHES]
     return MatchResult(source=source, album_id=album_id, matches=unique)
+
+
+def _source_album(source: str, info: Any) -> SourceAlbum:
+    return SourceAlbum(
+        source=source,
+        album_id=str(info.album_id),
+        title=info.album,
+        disambiguation=info.albumdisambig or None,
+        label=info.label or None,
+        country=info.country or None,
+        media=info.media or None,
+        year=info.year or None,
+        month=info.month or None,
+        day=info.day or None,
+        tracks=[
+            SourceTrack(
+                title=t.title,
+                number=t.track_alt or None,
+                medium=t.medium or 1,
+                position=t.medium_index or t.index or number,
+                length=t.length or None,
+            )
+            for number, t in enumerate(info.tracks, start=1)
+        ],
+    )
+
+
+def extra_release(
+    source: str,
+    album_id: str,
+    recordings: AlbumRecordings,
+    *,
+    progress: Progress = lambda _: None,
+) -> ReleaseSnapshot:
+    """The extra release Lidarr would be shown for another source's release (ADR 0004).
+
+    `recordings` are the Lidarr album's MusicBrainz recordings, which the caller reads from the
+    upstream metadata server. Only the source release itself is read here.
+    """
+    if source == "MusicBrainz":
+        raise TaggingError(
+            "a MusicBrainz release is already in Lidarr, so it needs no extra release"
+        )
+    from beets.metadata_plugins import album_for_id
+
+    progress(f"reading the {source} release")
+    info = album_for_id(album_id, source)
+    if info is None:
+        raise TaggingError(f"{source} has no release {album_id}")
+    return build_release(_source_album(source, info), recordings)
 
 
 def _pair_tracks(match: Any, release: Any) -> dict[bytes, Any]:

@@ -117,10 +117,12 @@ src/downbeet/
   ports.py      PortSplit, which keeps /metadata on DOWNBEET_METADATA_PORT when that's set
   library.py    library scan (Lidarr albums with files, one file read each) and queueing to the inbox
   tags.py       custom tags such as DISCOGS_RELEASE_ID, readable without beets
+  release_builder.py  builds an extra release (ADR 0004) from another source's release, with stable
+                UUIDv5 IDs, borrowing recordings and lengths from the album's MusicBrainz releases
   handoff.py    after an apply, refreshes Lidarr or records a bridge mapping. Lidarr's view of matches
   tagging/      beets as a tagger (ADR 0001), optional (on when DOWNBEET_BEETS_CONFIG_DIR is set)
     worker.py   runs in the worker process: init, preview (tag_album), match_musicbrainz (ADR 0002),
-                apply (ImportSession.run, then MusicBrainz IDs over another source's)
+                apply (ImportSession.run, then MusicBrainz IDs over another source's), extra_release
     supervisor.py spawns the worker, one call at a time, kills and replaces it on hang or crash
     service.py  folder checks against the tagging roots, in-memory jobs, events for SSE
     models.py   results shared by the worker and the API
@@ -146,7 +148,8 @@ frontend/       the browser UI (see Frontend below)
   src/lib/      jobs (SSE), hotkeys, compare, ID and confirmation helpers, with Vitest tests
 dev/            throwaway spike environments, excluded from ruff
 tests/beets_sample.py and tests/fixtures/beets/  sample album and recorded MusicBrainz and Discogs
-                responses. Re-record with dev/beets-tagger/record_fixtures.py
+                responses. Re-record with dev/beets-tagger/record_fixtures.py (`extra` records
+                only the Discogs vinyl the extra release tests use)
 docs/spikes/    spike write-ups
 ```
 
