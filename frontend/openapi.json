@@ -127,6 +127,12 @@
             "title": "Album Id",
             "type": "string"
           },
+          "extra_release": {
+            "default": false,
+            "description": "With no MusicBrainz equivalent, add the release to the Lidarr album as a release of its own (ADR 0004) instead of matching one of its releases.",
+            "title": "Extra Release",
+            "type": "boolean"
+          },
           "folder": {
             "title": "Folder",
             "type": "string"
@@ -211,6 +217,16 @@
               }
             ],
             "title": "Artpath"
+          },
+          "extra_release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "folder": {
             "title": "Folder",
@@ -4853,7 +4869,7 @@
     },
     "/api/tagging/apply": {
       "post": {
-        "description": "Apply a chosen candidate through beets' import pipeline and write the tags in place.\n\nA release from a source other than MusicBrainz needs the matching MusicBrainz release\nconfirmed, or confirmation that there isn't one. Afterwards Lidarr, when connected, is asked\nto refresh the artist, and a bridge mapping is recorded if a Lidarr release was given.",
+        "description": "Apply a chosen candidate through beets' import pipeline and write the tags in place.\n\nA release from a source other than MusicBrainz needs the matching MusicBrainz release\nconfirmed, or confirmation that there isn't one. Afterwards Lidarr, when connected, is asked\nto refresh the artist. A bridge mapping is recorded if a Lidarr release was given, or the\nrelease is added to the Lidarr album as its own with extra_release.",
         "operationId": "start_apply_api_tagging_apply_post",
         "requestBody": {
           "content": {
@@ -4875,6 +4891,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
           },
           "422": {
             "description": "Unprocessable Content"

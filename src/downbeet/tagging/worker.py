@@ -411,6 +411,7 @@ def _source_album(source: str, info: Any) -> SourceAlbum:
                 medium=t.medium or 1,
                 position=t.medium_index or t.index or number,
                 length=t.length or None,
+                track_id=str(t.track_id) if t.track_id else None,
             )
             for number, t in enumerate(info.tracks, start=1)
         ],
@@ -493,14 +494,19 @@ def apply(
     source: str,
     album_id: str,
     musicbrainz_release_id: str | None = None,
+    extra_recordings: AlbumRecordings | None = None,
     *,
     progress: Progress = lambda _: None,
 ) -> ApplyResult:
     """Apply the chosen release to the files in `folder` through beets' import pipeline.
 
     With `musicbrainz_release_id`, the files then take that release's MusicBrainz IDs in place of
-    the other source's. The pairing is checked before beets writes anything.
+    the other source's. The pairing is checked before beets writes anything. With
+    `extra_recordings`, the result also carries the release to add to Lidarr as its own (ADR
+    0004), built from the same source data as the tags.
     """
+    if extra_recordings is not None and (source == "MusicBrainz" or musicbrainz_release_id):
+        raise TaggingError("only a release with no MusicBrainz equivalent can be its own release")
     from beets import config
     from beets.importer import Action, DuplicateAction, ImportSession
     from beets.library import Library
@@ -508,6 +514,7 @@ def apply(
 
     musicbrainz = None
     paired: dict[bytes, Any] = {}
+    chosen: list[Any] = []
     if musicbrainz_release_id:
         if source == "MusicBrainz":
             raise TaggingError("a MusicBrainz release already has MusicBrainz IDs")
@@ -527,6 +534,7 @@ def apply(
                 if match.info.data_source == source and str(match.info.album_id) == album_id:
                     if musicbrainz is not None:
                         paired.update(_pair_tracks(match, musicbrainz))
+                    chosen.append(match.info)
                     progress("applying metadata and running plugins")
                     return match
             found = [f"{m.info.data_source} {m.info.album_id}" for m in task.candidates]
@@ -578,6 +586,9 @@ def apply(
             result.musicbrainz_release_id = album.mb_albumid
             result.musicbrainz_release_group_id = album.mb_releasegroupid or None
             result.musicbrainz_artist_id = album.mb_albumartistid or None
+        if extra_recordings is not None and chosen:
+            progress("building the release to add to Lidarr")
+            result.extra_release = build_release(_source_album(source, chosen[0]), extra_recordings)
     finally:
         config["import"]["search_ids"].set([])
         shutil.rmtree(scratch, ignore_errors=True)

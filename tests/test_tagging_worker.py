@@ -190,6 +190,34 @@ class TestApply:
         assert (tags.mb_albumid, tags.catalognum) == (None, None)
         assert leftover_libraries() == before
 
+    def test_builds_its_own_release_from_the_same_data(self, album: Path) -> None:
+        recordings = AlbumRecordings(album_id=DUMMY, artist_id=PORTISHEAD)
+
+        result = worker.apply(str(album), "Discogs", beets_sample.DISCOGS_JAPAN, None, recordings)
+
+        release = result.extra_release
+        assert release is not None
+        assert release.id == result.source_album_id == beets_sample.DISCOGS_JAPAN
+        assert release.track_count == len(beets_sample.TRACKS)
+        # Discogs capitalises It's A Fire.
+        assert [t.track_name.casefold() for t in release.tracks] == [
+            t.casefold() for t in beets_sample.TRACKS
+        ]
+        # Discogs has lengths for this one, so nothing needed borrowing.
+        assert all(t.duration_ms > 0 for t in release.tracks)
+
+    def test_its_own_release_is_only_for_releases_without_an_equivalent(self, album: Path) -> None:
+        recordings = AlbumRecordings(album_id=DUMMY, artist_id=PORTISHEAD)
+
+        with pytest.raises(worker.TaggingError, match="no MusicBrainz equivalent"):
+            worker.apply(
+                str(album),
+                "Discogs",
+                beets_sample.DISCOGS_JAPAN,
+                beets_sample.MUSICBRAINZ_JAPAN,
+                recordings,
+            )
+
     def test_a_musicbrainz_release_needs_no_musicbrainz_ids(self, album: Path) -> None:
         with pytest.raises(worker.TaggingError, match="already has MusicBrainz IDs"):
             worker.apply(
@@ -380,6 +408,11 @@ class TestExtraRelease:
 
         mysterons, *rest = release.tracks
         assert (mysterons.recording_id, mysterons.duration_ms) == (MYSTERONS, 306_200)
+        # What beets writes into MUSICBRAINZ_TRACKID, so Lidarr matches the files (#24).
+        assert [t.old_recording_ids for t in release.tracks[:2]] == [
+            ["6016116-A1"],
+            ["6016116-A2"],
+        ]
         # No lengths on Discogs, and nothing to borrow for these.
         assert {t.duration_ms for t in rest} == {0}
         assert all(t.artist_id == PORTISHEAD for t in release.tracks)

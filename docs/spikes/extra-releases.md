@@ -44,6 +44,22 @@ number. It's a real case, not a contrived one.
 | 4. Mark it Bootleg, with and without files | Lidarr kept it either way. It stores Promotion and Bootleg releases even though the default metadata profile allows only Official. The profile picks albums, not releases. |
 | 5. Which metadata routes Lidarr called | Only `artist/{id}` and `album/{id}`. It never looked up `6016116` on its own. |
 
+## A correction from #24
+
+The rip in experiment 2 was made by the spike script, with the release ID tag but no track IDs. A
+rip that beets really tagged also carries `MUSICBRAINZ_TRACKID` and `MUSICBRAINZ_RELEASETRACKID`,
+both set to Discogs-style IDs such as `6016116-A1`. Lidarr rejected that rip against the release as
+built here, with "Album match is not close enough: 57.6 % vs 80 % [country, tracks]".
+
+| Variant | Files left unmatched |
+|---|---|
+| UUIDv5 track IDs, borrowed recording IDs | 10 of 10 |
+| beets' track ID added to each track's `OldIds` | 10 of 10 |
+| beets' track ID added to each track's `OldRecordingIds` | 0, and the release was selected |
+
+Lidarr matches files by recording ID, so the built release keeps the borrowed recording and lists
+beets' track ID among its old recording IDs. ADR 0004 records this.
+
 ## A rescan race, which affects #16
 
 When a refresh changes an album's metadata, as adding a release does, Lidarr follows it with its own

@@ -1,8 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { ExternalLinkIcon, LinkIcon } from 'lucide-react'
+import { ExternalLinkIcon, LinkIcon, TrashIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
 
+import type { ExtraRelease } from '@/api/client'
 import { api, unwrap } from '@/api/client'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { filterMappings, ORIGIN_LABELS } from '@/lib/mappings'
+import { describeExtraRelease, filterMappings, ORIGIN_LABELS } from '@/lib/mappings'
 import { plural } from '@/lib/utils'
 
 const SHOWN = 200
@@ -172,6 +174,73 @@ function MappingsPage() {
           )}
         </>
       )}
+
+      <ExtraReleases />
     </div>
+  )
+}
+
+/** Pressings with no MusicBrainz equivalent that Lidarr is shown as releases of their own. */
+function ExtraReleases() {
+  const queryClient = useQueryClient()
+  const releases = useQuery({
+    queryKey: ['extra-releases'],
+    queryFn: () => unwrap(api.GET('/api/extra-releases')),
+  })
+  const remove = useMutation({
+    mutationFn: (sourceId: string) =>
+      unwrap(
+        api.DELETE('/api/extra-releases/{source_id}', { params: { path: { source_id: sourceId } } }),
+      ),
+    onSuccess: (deleted) => {
+      toast.success(`Removed ${deleted.source} ${deleted.source_id} from Lidarr`)
+      queryClient.invalidateQueries({ queryKey: ['extra-releases'] })
+    },
+    // Downbeet refuses while Lidarr has files on the release, and says why.
+    onError: (error) => toast.error(error.message),
+  })
+  if (!releases.data?.length) return null
+
+  return (
+    <section className="space-y-2 pt-4">
+      <div className="max-w-2xl">
+        <h2 className="text-lg font-semibold">Extra releases</h2>
+        <p className="text-sm text-muted-foreground">
+          Pressings MusicBrainz doesn't have, which Lidarr is shown as releases of their own.
+          Downbeet won't remove one while Lidarr has files on it, because Lidarr would scatter them.
+        </p>
+      </div>
+      <ul className="divide-y rounded-xl border">
+        {releases.data.map((r: ExtraRelease) => (
+          <li key={r.source_id} className="flex items-center gap-3 px-3 py-2 text-sm">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium">{describeExtraRelease(r)}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {r.source} {r.source_id} · {ORIGIN_LABELS[r.origin] ?? r.origin}
+              </span>
+            </span>
+            {r.lidarr_album_url && (
+              <a
+                href={r.lidarr_album_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
+              >
+                Lidarr <ExternalLinkIcon className="size-3" />
+              </a>
+            )}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Remove ${r.source} ${r.source_id} from Lidarr`}
+              disabled={remove.isPending}
+              onClick={() => remove.mutate(r.source_id)}
+            >
+              <TrashIcon />
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

@@ -2,12 +2,13 @@ import type { Candidate, LidarrAlbum } from '@/api/client'
 
 /**
  * What the user confirmed about a candidate from another source (ADR 0002). Either the
- * MusicBrainz release that's the same pressing, or that MusicBrainz has none, with the Lidarr
- * release to bridge the source ID to if they picked one.
+ * MusicBrainz release that's the same pressing, or that MusicBrainz has none. With none, the
+ * files can match a Lidarr release the source ID is bridged to, or the release can be added to
+ * the Lidarr album as its own (ADR 0004).
  */
 export type Confirmation =
   | { kind: 'musicbrainz'; releaseId: string }
-  | { kind: 'none'; lidarrReleaseId?: string }
+  | { kind: 'none'; lidarrReleaseId?: string; ownRelease?: boolean }
 
 /** Identifies a candidate across searches, since its index changes. */
 export function candidateKey(candidate: Pick<Candidate, 'source' | 'album_id'>): string {
@@ -23,6 +24,7 @@ export type ApplyFields = {
   no_musicbrainz_release?: boolean
   lidarr_album_id?: number
   lidarr_release_id?: string
+  extra_release?: boolean
 }
 
 /**
@@ -37,6 +39,13 @@ export function applyFields(
   if (!needsConfirmation(candidate)) return {}
   if (!confirmation) return undefined
   if (confirmation.kind === 'musicbrainz') return { musicbrainz_release_id: confirmation.releaseId }
+  if (confirmation.ownRelease && lidarrAlbum) {
+    return {
+      no_musicbrainz_release: true,
+      lidarr_album_id: lidarrAlbum.lidarr_album_id,
+      extra_release: true,
+    }
+  }
   if (confirmation.lidarrReleaseId && lidarrAlbum) {
     return {
       no_musicbrainz_release: true,

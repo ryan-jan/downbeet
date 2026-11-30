@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { MappingOut } from '@/api/client'
 
 import { applyFields, candidateKey } from './confirm'
+import { describeExtraRelease } from './mappings'
 import { describeReleaseTag, sourceFilter } from './library'
 import { filterMappings } from './mappings'
 import { formatLength, lengthsDiffer, shortFolder, titleChange } from './compare'
@@ -78,6 +79,23 @@ describe('applyFields', () => {
     expect(applyFields(discogs, { kind: 'none' }, album)).toEqual({ no_musicbrainz_release: true })
   })
 
+  it('adds the release to the Lidarr album as its own when chosen', () => {
+    const own = { kind: 'none', ownRelease: true } as const
+    expect(applyFields(discogs, own, album)).toEqual({
+      no_musicbrainz_release: true,
+      lidarr_album_id: 7,
+      extra_release: true,
+    })
+    // Never alongside a Lidarr release to match, which the API would refuse.
+    expect(applyFields(discogs, own, album)).not.toHaveProperty('lidarr_release_id')
+  })
+
+  it("can't add a release of its own without a Lidarr album", () => {
+    expect(applyFields(discogs, { kind: 'none', ownRelease: true }, null)).toEqual({
+      no_musicbrainz_release: true,
+    })
+  })
+
   it('keys candidates by source and ID', () => {
     expect(candidateKey({ source: 'Discogs', album_id: '3064618' })).toBe('Discogs:3064618')
   })
@@ -123,5 +141,25 @@ describe('filterMappings', () => {
     expect(filterMappings(all, '306').map((m) => m.source_id)).toEqual(['3064618'])
     expect(filterMappings(all, '48140466').length).toBe(2)
     expect(filterMappings(all, '', 'ui').map((m) => m.source_id)).toEqual(['1234'])
+  })
+})
+
+describe('describeExtraRelease', () => {
+  it('sums a release up in one line', () => {
+    const release = {
+      Title: 'Dummy',
+      ReleaseDate: '2014-08',
+      Country: ['United Kingdom'],
+      Media: [{ Position: 1, Format: 'Vinyl' }],
+      TrackCount: 10,
+    }
+    expect(describeExtraRelease({ release })).toBe(
+      'Dummy · 2014-08 · United Kingdom · Vinyl · 10 tracks',
+    )
+  })
+
+  it('leaves out what the source lacks', () => {
+    const release = { Title: 'Dummy', Country: [], Media: [{ Position: 1 }], TrackCount: 1 }
+    expect(describeExtraRelease({ release })).toBe('Dummy · 1 track')
   })
 })

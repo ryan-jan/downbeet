@@ -1,12 +1,13 @@
 import asyncio
 import json
 import shutil
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
+import respx
 from fastapi import FastAPI
 
 from downbeet.handoff import LidarrHandoff
@@ -19,6 +20,7 @@ from downbeet.lidarr import (
     ManualImportItem,
     PathMapper,
 )
+from downbeet.release_builder import SourceAlbum, SourceTrack, build_release
 from downbeet.tagging import worker
 from downbeet.tagging.models import (
     ApplyResult,
@@ -80,10 +82,18 @@ class FakeWorker:
                 ],
             )
         if function is worker.apply:
-            folder, source, album_id, musicbrainz_release_id = args
+            folder, source, album_id, musicbrainz_release_id, recordings = args
             native = source == "MusicBrainz"
             confirmed = musicbrainz_release_id or (album_id if native else None)
+            extra = None
+            if recordings is not None:
+                tracks = [SourceTrack(title="Mysterons", number="A1", position=1)]
+                extra = build_release(
+                    SourceAlbum(source=source, album_id=album_id, title="Dummy", tracks=tracks),
+                    recordings,
+                )
             return ApplyResult(
+                extra_release=extra,
                 folder=folder,
                 source=source,
                 album_id=album_id,
@@ -222,7 +232,7 @@ class TestJobs:
 
         job = await finished(client, started.json()["id"])
         assert job["result"]["mb_albumid"] == JAPAN
-        assert fake.calls == [("apply", (folder, "Discogs", "3064618", JAPAN))]
+        assert fake.calls == [("apply", (folder, "Discogs", "3064618", JAPAN, None))]
         # Without Lidarr there's nothing to hand over to.
         assert job["notes"] == []
 
@@ -471,6 +481,10 @@ class FakeLidarr:
         self.refreshed: list[int] = []
         self.rescanned: list[str] = []
         self.down = False
+        self.on_refresh: Callable[[], None] = lambda: None
+        # A release Lidarr matches the files to, and selects, when it rescans.
+        self.selects_on_rescan: str | None = None
+        self.unmatched: list[ManualImportItem] = []
 
     def _check(self) -> None:
         if self.down:
@@ -491,6 +505,7 @@ class FakeLidarr:
         return self.artist_model if mbid == PORTISHEAD else None
 
     async def refresh_artist(self, artist_id: int) -> Command:
+        self.on_refresh()
         self.refreshed.append(artist_id)
         return Command(id=len(self.refreshed), name="RefreshArtist", status="queued")
 
@@ -502,13 +517,19 @@ class FakeLidarr:
     ) -> Command:
         assert unmatched_too, "a retagged folder needs its unmatched files looked at again"
         self.rescanned += folders
+        if self.selects_on_rescan is not None:
+            for release in self.album_model.releases:
+                release.monitored = False
+            self.album_model.releases.append(
+                AlbumRelease(id=72, foreign_release_id=self.selects_on_rescan, monitored=True)
+            )
         return Command(id=99, name="RescanFolders", status="queued")
 
     async def commands(self) -> list[Command]:
         return []
 
     async def manual_import(self, folder: str) -> list[ManualImportItem]:
-        return []
+        return self.unmatched
 
 
 @pytest.fixture
@@ -522,8 +543,226 @@ def with_lidarr(
 ) -> TaggingService:
     # Lidarr mounts the library at /music.
     paths = PathMapper({"/music": str(library)})
-    tagging.handoff = LidarrHandoff(lidarr, app.state.mappings, paths, poll=0)
+    tagging.handoff = LidarrHandoff(
+        lidarr,
+        app.state.mappings,
+        paths,
+        extra_releases=app.state.extra_releases,
+        upstream=app.state.upstream,
+        poll=0,
+    )
     return tagging
+
+
+UPSTREAM = "https://api.lidarr.audio/api/v0.4"
+MYSTERONS = "b5d7d380-f43a-4c1f-a5de-694150b093ac"
+
+
+@pytest.fixture
+def upstream() -> Iterator[respx.MockRouter]:
+    with respx.mock(base_url=UPSTREAM, assert_all_called=False) as router:
+        router.get(f"/album/{DUMMY}").respond(
+            200,
+            json={
+                "id": DUMMY,
+                "artistid": PORTISHEAD,
+                "Releases": [
+                    {
+                        "Tracks": [
+                            {
+                                "TrackName": "Mysterons",
+                                "RecordingId": MYSTERONS,
+                                "DurationMs": 306_000,
+                            }
+                        ]
+                    }
+                ],
+            },
+        )
+        yield router
+
+
+def own_release(**changes: Any) -> dict[str, Any]:
+    return {
+        "source": "Discogs",
+        "album_id": "3064618",
+        "no_musicbrainz_release": True,
+        "lidarr_album_id": 7,
+        "extra_release": True,
+    } | changes
+
+
+@pytest.mark.usefixtures("with_lidarr", "upstream")
+class TestAddingItsOwnRelease:
+    async def test_stores_it_before_lidarr_refreshes_and_reports_the_match(
+        self, client: httpx.AsyncClient, library: Path, lidarr: FakeLidarr, app: FastAPI
+    ) -> None:
+        stored_at_refresh: list[bool] = []
+        lidarr.on_refresh = lambda: stored_at_refresh.append(
+            app.state.extra_releases.get("3064618") is not None
+        )
+        lidarr.selects_on_rescan = "3064618"
+
+        started = await client.post(
+            "/api/tagging/apply",
+            json=own_release(folder=str(library / "Portishead" / "Dummy")),
+        )
+
+        job = await finished(client, started.json()["id"])
+        assert job["state"] == "completed"
+        assert stored_at_refresh == [True]
+        assert job["notes"] == [
+            "Added Discogs 3064618 to Dummy in Lidarr as a release of its own.",
+            "Asked Lidarr to refresh Portishead and rescan /music/Portishead/Dummy, so it matches "
+            "the files.",
+            "Lidarr matched the files to Discogs 3064618 and selected it.",
+        ]
+        saved = (await client.get("/api/extra-releases/3064618")).json()
+        assert (saved["album_id"], saved["artist_id"], saved["origin"], saved["added_by"]) == (
+            DUMMY,
+            PORTISHEAD,
+            "ui",
+            "test-user",
+        )
+        (track,) = saved["release"]["Tracks"]
+        assert (track["RecordingId"], track["DurationMs"]) == (MYSTERONS, 306_000)
+        assert (await client.get("/api/mappings")).json() == []
+
+    async def test_says_why_lidarr_didnt_match_the_files(
+        self, client: httpx.AsyncClient, library: Path, lidarr: FakeLidarr
+    ) -> None:
+        lidarr.unmatched = [
+            ManualImportItem.model_validate(
+                {
+                    "path": "/music/Portishead/Dummy/01.flac",
+                    "rejections": [{"reason": "Has missing tracks"}],
+                }
+            )
+        ]
+
+        started = await client.post(
+            "/api/tagging/apply",
+            json=own_release(folder=str(library / "Portishead" / "Dummy")),
+        )
+
+        job = await finished(client, started.json()["id"])
+        assert job["notes"][-1] == (
+            "Lidarr hasn't matched 1 file to Discogs 3064618 yet. It says: Has missing tracks. "
+            "Check its manual import for the album's folder."
+        )
+
+    async def test_selecting_it_isnt_enough_while_files_are_unmatched(
+        self, client: httpx.AsyncClient, library: Path, lidarr: FakeLidarr
+    ) -> None:
+        # Lidarr can select the release for files from somewhere else and leave these unmatched.
+        lidarr.selects_on_rescan = "3064618"
+        lidarr.unmatched = [
+            ManualImportItem.model_validate({"path": f"/music/Portishead/Dummy/0{n}.flac"})
+            for n in (1, 2)
+        ]
+
+        started = await client.post(
+            "/api/tagging/apply",
+            json=own_release(folder=str(library / "Portishead" / "Dummy")),
+        )
+
+        job = await finished(client, started.json()["id"])
+        assert job["notes"][-1].startswith("Lidarr hasn't matched 2 files to Discogs 3064618 yet.")
+
+    async def test_says_when_lidarr_selected_another_release(
+        self, client: httpx.AsyncClient, library: Path
+    ) -> None:
+        started = await client.post(
+            "/api/tagging/apply",
+            json=own_release(folder=str(library / "Portishead" / "Dummy")),
+        )
+
+        job = await finished(client, started.json()["id"])
+        assert job["notes"][-1] == (
+            "Lidarr matched the files, but selected another release of Dummy. Check the album in "
+            "Lidarr."
+        )
+
+    async def test_tagging_it_again_rebuilds_it(
+        self, client: httpx.AsyncClient, library: Path
+    ) -> None:
+        folder = str(library / "Portishead" / "Dummy")
+        first = await client.post("/api/tagging/apply", json=own_release(folder=folder))
+        await finished(client, first.json()["id"])
+
+        again = await client.post("/api/tagging/apply", json=own_release(folder=folder))
+
+        job = await finished(client, again.json()["id"])
+        assert job["notes"][0] == "Discogs 3064618 was already a release of Dummy in Lidarr."
+
+    async def test_a_mapped_source_id_is_refused_before_tagging(
+        self, client: httpx.AsyncClient, library: Path, fake: FakeWorker
+    ) -> None:
+        await client.post(
+            "/api/mappings",
+            json={
+                "source_id": "3064618",
+                "source": "discogs",
+                "release_id": JAPAN,
+                "album_id": DUMMY,
+                "artist_id": PORTISHEAD,
+            },
+        )
+
+        response = await client.post(
+            "/api/tagging/apply",
+            json=own_release(folder=str(library / "Portishead" / "Dummy")),
+        )
+
+        assert response.status_code == 409
+        assert "already mapped" in response.json()["detail"]
+        assert fake.calls == []
+
+    async def test_an_album_lidarr_doesnt_have_is_refused(
+        self, client: httpx.AsyncClient, library: Path, fake: FakeWorker
+    ) -> None:
+        response = await client.post(
+            "/api/tagging/apply",
+            json=own_release(folder=str(library / "Portishead" / "Dummy"), lidarr_album_id=8),
+        )
+
+        assert response.status_code == 409
+        assert response.json()["detail"] == "Lidarr has no album 8."
+        assert fake.calls == []
+
+    async def test_the_metadata_server_being_down_is_refused(
+        self, client: httpx.AsyncClient, library: Path, upstream: respx.MockRouter
+    ) -> None:
+        upstream.get(f"/album/{DUMMY}").mock(side_effect=httpx.ConnectError("refused"))
+
+        response = await client.post(
+            "/api/tagging/apply",
+            json=own_release(folder=str(library / "Portishead" / "Dummy")),
+        )
+
+        assert response.status_code == 409
+        assert "Couldn't read Dummy's releases" in response.json()["detail"]
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            pytest.param({"lidarr_album_id": None}, id="no album"),
+            pytest.param({"lidarr_release_id": JAPAN}, id="with a Lidarr release"),
+            pytest.param(
+                {"no_musicbrainz_release": False, "musicbrainz_release_id": JAPAN},
+                id="with a MusicBrainz release",
+            ),
+        ],
+    )
+    async def test_contradictory_choices_are_refused(
+        self, client: httpx.AsyncClient, library: Path, changes: dict[str, Any]
+    ) -> None:
+        response = await client.post(
+            "/api/tagging/apply",
+            json=own_release(folder=str(library / "Portishead" / "Dummy")) | changes,
+        )
+
+        assert response.status_code == 422
 
 
 @pytest.mark.usefixtures("with_lidarr")

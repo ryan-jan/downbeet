@@ -13,7 +13,7 @@ import structlog
 from pydantic import BaseModel, Field, PrivateAttr
 
 from downbeet.folders import check_folder
-from downbeet.handoff import BridgeTarget
+from downbeet.handoff import BridgeTarget, ExtraTarget
 from downbeet.tagging import worker
 from downbeet.tagging.models import ApplyResult, MatchResult, PluginStatus, PreviewResult
 from downbeet.tagging.supervisor import WorkerError
@@ -104,7 +104,11 @@ class Handoff(Protocol):
         result: ApplyResult,
         bridge: BridgeTarget | None,
         progress: Callable[[str], None],
+        extra: ExtraTarget | None = None,
     ) -> list[str]: ...
+    async def prepare_extra(
+        self, lidarr_album_id: int, source: str, source_id: str, added_by: str | None
+    ) -> ExtraTarget: ...
 
 
 Result = PreviewResult | MatchResult | ApplyResult
@@ -186,19 +190,26 @@ class TaggingService:
         album_id: str,
         musicbrainz_release_id: str | None = None,
         bridge: BridgeTarget | None = None,
+        extra: ExtraTarget | None = None,
     ) -> TaggingJob:
         path = await asyncio.to_thread(self.check_folder, folder)
         handoff = self.handoff
 
         async def hand_over(job: TaggingJob) -> None:
             if handoff is not None and isinstance(job.result, ApplyResult):
-                job.notes += await handoff.after_apply(job.result, bridge, job.report)
+                job.notes += await handoff.after_apply(job.result, bridge, job.report, extra)
 
         return self._submit(
             JobKind.APPLY,
             path,
             worker.apply,
-            (path, source, album_id, musicbrainz_release_id),
+            (
+                path,
+                source,
+                album_id,
+                musicbrainz_release_id,
+                extra.recordings if extra is not None else None,
+            ),
             self._apply_limit,
             ApplyResult,
             after=hand_over,

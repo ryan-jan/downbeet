@@ -7,7 +7,9 @@ metadata server in Downbeet's own process, never from the source.
 
 Track IDs are UUIDv5s under a fixed namespace, so rebuilding the same release gives the same IDs.
 Recording IDs are borrowed from the album's MusicBrainz releases when a track's title matches,
-because it's the same recording, and synthesised the same way otherwise.
+because it's the same recording, and synthesised the same way otherwise. Lidarr matches files by
+the recording ID in MUSICBRAINZ_TRACKID, where beets writes the source's own track ID, so that ID
+goes into the recording's old IDs. Without it, Lidarr rejects a beets-tagged rip (#24).
 """
 
 import json
@@ -41,6 +43,8 @@ class SourceTrack(BaseModel):
     medium: int = 1
     position: int = Field(ge=1)
     length: float | None = None
+    # The track ID beets writes into MUSICBRAINZ_TRACKID, such as 6016116-A1 for Discogs.
+    track_id: str | None = None
 
 
 class SourceAlbum(BaseModel):
@@ -184,6 +188,7 @@ def build_release(album: SourceAlbum, recordings: AlbumRecordings) -> ReleaseSna
                 recording_id=known.id
                 if known
                 else _uuid(album.source, album.album_id, "recording", track.medium, track.position),
+                old_recording_ids=[track.track_id] if track.track_id else [],
                 track_name=track.title,
                 track_number=track.number or str(track.position),
                 track_position=track.position,

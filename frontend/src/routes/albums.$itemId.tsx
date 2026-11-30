@@ -145,6 +145,7 @@ function Album({ item }: { item: InboxItem }) {
             source: candidate.source,
             album_id: candidate.album_id,
             no_musicbrainz_release: false,
+            extra_release: false,
             ...fields,
           },
         }),

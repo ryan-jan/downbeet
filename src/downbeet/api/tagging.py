@@ -12,12 +12,14 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from starlette.status import (
     HTTP_202_ACCEPTED,
     HTTP_404_NOT_FOUND,
+    HTTP_409_CONFLICT,
     HTTP_422_UNPROCESSABLE_CONTENT,
     HTTP_503_SERVICE_UNAVAILABLE,
 )
 
+from downbeet.auth import Principal
 from downbeet.folders import InvalidFolder
-from downbeet.handoff import BridgeTarget
+from downbeet.handoff import BridgeTarget, HandoffRefused
 from downbeet.tagging.models import PluginStatus
 from downbeet.tagging.service import JobKind, TaggingJob, TaggingService
 from downbeet.tagging.supervisor import WorkerState, WorkerSupervisor
@@ -70,6 +72,11 @@ class ApplyRequest(BaseModel):
     lidarr_release_id: str | None = Field(
         default=None, description="The release of that Lidarr album the files should match."
     )
+    extra_release: bool = Field(
+        default=False,
+        description="With no MusicBrainz equivalent, add the release to the Lidarr album as a "
+        "release of its own (ADR 0004) instead of matching one of its releases.",
+    )
 
     _check_ids = field_validator("musicbrainz_release_id", "lidarr_release_id")(_mbid)
 
@@ -78,7 +85,12 @@ class ApplyRequest(BaseModel):
         # ADR 0002. Another source's release only goes on the files once the user has said
         # which MusicBrainz release it is, or that there isn't one.
         if self.source == "MusicBrainz":
-            if self.musicbrainz_release_id or self.no_musicbrainz_release or self.bridge:
+            if (
+                self.musicbrainz_release_id
+                or self.no_musicbrainz_release
+                or self.bridge
+                or self.extra_release
+            ):
                 raise ValueError("a MusicBrainz release needs no MusicBrainz confirmation")
             return self
         if bool(self.musicbrainz_release_id) == self.no_musicbrainz_release:
@@ -86,6 +98,15 @@ class ApplyRequest(BaseModel):
                 "confirm the matching MusicBrainz release with musicbrainz_release_id, or that "
                 "there's none with no_musicbrainz_release"
             )
+        if self.extra_release:
+            if not self.no_musicbrainz_release or self.lidarr_album_id is None:
+                raise ValueError(
+                    "extra_release needs no_musicbrainz_release and the lidarr_album_id to add "
+                    "it to"
+                )
+            if self.lidarr_release_id is not None:
+                raise ValueError("choose a Lidarr release or extra_release, not both")
+            return self
         if (self.lidarr_album_id is None) != (self.lidarr_release_id is None):
             raise ValueError("lidarr_album_id and lidarr_release_id go together")
         if self.bridge and not self.no_musicbrainz_release:
@@ -165,24 +186,43 @@ async def start_match(request: Request, body: MatchRequest) -> TaggingJob:
         raise HTTPException(HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
 
 
-@router.post("/apply", status_code=HTTP_202_ACCEPTED, responses={422: {}, 503: {}})
+@router.post("/apply", status_code=HTTP_202_ACCEPTED, responses={409: {}, 422: {}, 503: {}})
 async def start_apply(request: Request, body: ApplyRequest) -> TaggingJob:
     """Apply a chosen candidate through beets' import pipeline and write the tags in place.
 
     A release from a source other than MusicBrainz needs the matching MusicBrainz release
     confirmed, or confirmation that there isn't one. Afterwards Lidarr, when connected, is asked
-    to refresh the artist, and a bridge mapping is recorded if a Lidarr release was given.
+    to refresh the artist. A bridge mapping is recorded if a Lidarr release was given, or the
+    release is added to the Lidarr album as its own with extra_release.
     """
     service = _service(request)
-    if body.bridge is not None and service.handoff is None:
+    if (body.bridge is not None or body.extra_release) and service.handoff is None:
         raise HTTPException(
             HTTP_422_UNPROCESSABLE_CONTENT,
             "Choosing a Lidarr release needs Lidarr. Set DOWNBEET_LIDARR_URL and "
             "DOWNBEET_LIDARR_API_KEY.",
         )
+    extra = None
+    if body.extra_release and service.handoff is not None and body.lidarr_album_id is not None:
+        principal: Principal | None = getattr(request.state, "principal", None)
+        try:
+            # Checked before any tags are written, so a refusal leaves the files alone.
+            extra = await service.handoff.prepare_extra(
+                body.lidarr_album_id,
+                body.source,
+                body.album_id,
+                principal.user.username if principal else None,
+            )
+        except HandoffRefused as exc:
+            raise HTTPException(HTTP_409_CONFLICT, str(exc)) from exc
     try:
         return await service.apply(
-            body.folder, body.source, body.album_id, body.musicbrainz_release_id, body.bridge
+            body.folder,
+            body.source,
+            body.album_id,
+            body.musicbrainz_release_id,
+            body.bridge,
+            extra,
         )
     except InvalidFolder as exc:
         raise HTTPException(HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc

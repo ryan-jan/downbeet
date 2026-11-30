@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: 2026-11-29
+date: 2026-11-30
 decision-makers: Ryan Kowalewski
 consulted: Claude Code (research and spike)
 informed: contributors, through issue #17
@@ -55,6 +55,10 @@ rebuilds. Recording IDs are borrowed from the album's MusicBrainz releases where
 matches, by majority, because it's the same recording. Otherwise they're UUIDv5s too. The spike
 found that both work.
 
+Each recording's `OldRecordingIds` holds the track ID beets writes into `MUSICBRAINZ_TRACKID`, such
+as `6016116-A1` for Discogs. Lidarr matches files by that tag, and a real beets-tagged rip was
+rejected at under 60 % without it (#24). The spike's rip had no track IDs, so it didn't show this.
+
 **One ID, one role.** A source ID is either an old ID mapping or an extra release, never both. The
 store enforces it as it does for mappings, because a duplicate ID breaks Lidarr's imports (#3).
 
@@ -71,6 +75,7 @@ store enforces it as it does for mappings, because a duplicate ID breaks Lidarr'
 | `ReleaseDate` | `year`, `month` and `day`, as precise as the source is |
 | `TrackNumber`, `TrackPosition`, `MediumNumber` | `track_alt` (such as A1) or `medium_index`, `medium_index`, `medium` |
 | `DurationMs` | The track's length. Failing that, the borrowed recording's usual length on MusicBrainz. Failing that, 0 |
+| `OldRecordingIds` | The track ID beets writes, such as `6016116-A1` |
 
 Missing durations don't stop Lidarr matching, but they show as 0:00, so borrowing a recording's
 length is worth doing.

@@ -64,7 +64,7 @@ def vinyl(**changes: Any) -> SourceAlbum:
         year=2014,
         month=8,
         tracks=[
-            SourceTrack(title="Mysterons", number="A1", position=1),
+            SourceTrack(title="Mysterons", number="A1", position=1, track_id="6016116-A1"),
             SourceTrack(title="Sour Times", number="A2", position=2),
             SourceTrack(title="Glory Box (Remastered)", number="B5", position=10),
             SourceTrack(title="Untitled Bonus", number="B6", position=11),
@@ -124,7 +124,7 @@ class TestBuildRelease:
             "OldIds": [],
             "ArtistId": PORTISHEAD,
             "RecordingId": MYSTERONS,
-            "OldRecordingIds": [],
+            "OldRecordingIds": ["6016116-A1"],
             "TrackName": "Mysterons",
             "TrackNumber": "A1",
             "TrackPosition": 1,
@@ -140,6 +140,15 @@ class TestBuildRelease:
             ("A2", SOUR_TIMES, 254_000),
             ("B5", GLORY_BOX, 0),
         ]
+
+    def test_the_track_id_beets_writes_is_an_old_recording_id(
+        self, recordings: AlbumRecordings
+    ) -> None:
+        # Lidarr matches files by MUSICBRAINZ_TRACKID, which beets fills with the source's ID.
+        mysterons, sour_times, *_ = build_release(vinyl(), recordings).tracks
+
+        assert mysterons.old_recording_ids == ["6016116-A1"]
+        assert sour_times.old_recording_ids == []
 
     def test_a_title_that_matches_nothing_gets_its_own_recording(
         self, recordings: AlbumRecordings

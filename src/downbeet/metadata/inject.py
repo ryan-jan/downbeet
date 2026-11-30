@@ -81,7 +81,9 @@ class AlbumDocument:
         if not isinstance(statuses, list):
             statuses = []
         for release in releases:
-            rid = release["Id"]
+            rid = release.get(_key(release, "id") or "")
+            if not isinstance(rid, str):
+                continue
             if rid.lower() in taken:
                 log.warning(
                     "not adding an extra release whose ID the album already uses", release_id=rid
@@ -90,8 +92,9 @@ class AlbumDocument:
             existing.append(release)
             taken.add(rid.lower())
             self.added_releases.append(rid)
-            if release["Status"] not in statuses:
-                statuses.append(release["Status"])
+            status = release.get(_key(release, "status") or "")
+            if isinstance(status, str) and status not in statuses:
+                statuses.append(status)
         if self.added_releases:
             self.data[statuses_key] = statuses
 

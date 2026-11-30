@@ -1,6 +1,7 @@
 """Extra releases (ADR 0004): the store's rules, the admin API and what the proxy serves."""
 
 import json
+import sqlite3
 from collections.abc import AsyncIterator, Iterable, Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -324,6 +325,21 @@ class TestServing:
         response = await client.get(f"/metadata/album/{DUMMY}")
 
         assert response.content == recorded
+
+    async def test_a_stored_row_is_served_as_it_is(
+        self, client: httpx.AsyncClient, upstream: respx.MockRouter, app: FastAPI
+    ) -> None:
+        # Written by another Downbeet version, say, and no longer valid here.
+        upstream.get(f"/album/{DUMMY}").respond(200, json=upstream_album(JAPAN))
+        await client.post("/api/extra-releases", json=body())
+        settings: Settings = app.state.settings
+        odd = snapshot(Tracks=[{"Id": "not-a-uuid", "Future": True}])
+        with sqlite3.connect(settings.database_path) as conn:
+            conn.execute("UPDATE extra_releases SET release = ?", (json.dumps(odd),))
+
+        served = (await client.get(f"/metadata/album/{DUMMY}")).json()
+
+        assert served["Releases"][1]["Tracks"] == [{"Id": "not-a-uuid", "Future": True}]
 
     async def test_other_albums_are_untouched(
         self, client: httpx.AsyncClient, upstream: respx.MockRouter

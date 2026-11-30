@@ -152,7 +152,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 preview_time_limit=settings.tagging_preview_time_limit,
                 apply_time_limit=settings.tagging_apply_time_limit,
                 handoff=(
-                    LidarrHandoff(app.state.lidarr, app.state.mappings, app.state.paths)
+                    LidarrHandoff(
+                        app.state.lidarr,
+                        app.state.mappings,
+                        app.state.paths,
+                        extra_releases=app.state.extra_releases,
+                        upstream=app.state.upstream,
+                    )
                     if app.state.lidarr is not None
                     else None
                 ),

@@ -603,7 +603,8 @@ export interface paths {
          *
          *     A release from a source other than MusicBrainz needs the matching MusicBrainz release
          *     confirmed, or confirmation that there isn't one. Afterwards Lidarr, when connected, is asked
-         *     to refresh the artist, and a bridge mapping is recorded if a Lidarr release was given.
+         *     to refresh the artist. A bridge mapping is recorded if a Lidarr release was given, or the
+         *     release is added to the Lidarr album as its own with extra_release.
          */
         post: operations["start_apply_api_tagging_apply_post"];
         delete?: never;
@@ -908,6 +909,12 @@ export interface components {
              * @description The candidate's release ID at that source.
              */
             album_id: string;
+            /**
+             * Extra Release
+             * @description With no MusicBrainz equivalent, add the release to the Lidarr album as a release of its own (ADR 0004) instead of matching one of its releases.
+             * @default false
+             */
+            extra_release: boolean;
             /** Folder */
             folder: string;
             /**
@@ -947,6 +954,7 @@ export interface components {
             albumartist: string;
             /** Artpath */
             artpath?: string | null;
+            extra_release?: components["schemas"]["ReleaseSnapshot"] | null;
             /** Folder */
             folder: string;
             /** Genres */
@@ -3344,6 +3352,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TaggingJob"];
                 };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unprocessable Content */
             422: {

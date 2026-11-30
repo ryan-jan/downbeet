@@ -278,8 +278,9 @@ only one. With a MusicBrainz release, the files get Discogs' metadata and that r
 IDs, the Discogs release ID goes into a `DISCOGS_RELEASE_ID` tag, and Downbeet asks Lidarr to refresh
 the artist so it matches the files itself. Downbeet refuses a release whose track count or track
 lengths don't fit the files, before it writes anything. With no MusicBrainz equivalent, the files
-keep the Discogs ID in the MusicBrainz tags. If Lidarr has the album, choose which of its releases
-they are, and Downbeet records a mapping for the bridge and refreshes the artist. Either way it waits
+keep the Discogs ID in the MusicBrainz tags. If Lidarr has the album, either add the release to it as
+a release of its own (see section 9), or choose which of its releases they should match, and
+Downbeet records a mapping for the bridge. Then it refreshes the artist. Either way it waits
 for the rescans Lidarr queues itself, and only asks for one of the album's folder if files are still
 unmatched afterwards, because two rescans of the same new files make Lidarr fail one of them.
 
@@ -330,8 +331,15 @@ can add one to its Lidarr album as a release of its own (ADR 0004), so Lidarr sh
 files really are and matches them to it. Downbeet stores a snapshot of the release and serves it
 from its own database, so Lidarr never waits on Discogs. Albums without one are unchanged.
 
-`/api/extra-releases` lists, adds and deletes them, and Downbeet asks Lidarr to refresh the artist
-after each change. A source ID is either an extra release or a mapping, never both.
+To add one, tag the album from the pressing, say MusicBrainz has no equivalent, and choose "Add it to
+Lidarr as its own release". Downbeet checks the choice before writing any tags, builds the release
+from the same Discogs data it tags the files with, and stores it before Lidarr refreshes. Recordings
+and missing track lengths are borrowed from the album's MusicBrainz releases where titles match. The
+job's notes say whether Lidarr matched the files to the new release and selected it, or why not.
+
+The mappings page lists extra releases, and `/api/extra-releases` lists, adds and deletes them.
+Downbeet asks Lidarr to refresh the artist after each change. A source ID is either an extra release
+or a mapping, never both.
 
 Downbeet refuses to delete an extra release while Lidarr has files on any of its tracks. Lidarr would
 drop the release, switch the album to another one and scatter the files, some onto the wrong release

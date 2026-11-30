@@ -164,6 +164,28 @@ class ExtraReleaseRepository:
             ).fetchall()
         return [_row(r) for r in rows]
 
+    def snapshots_for_album(self, album_id: str) -> list[dict[str, Any]]:
+        """The album's releases as stored, for the proxy.
+
+        Not validated again, so a row an older or newer Downbeet wrote can't break Lidarr's
+        album requests.
+        """
+        with self._db.read() as conn:
+            rows = conn.execute(
+                "SELECT release FROM extra_releases WHERE album_id = ? "
+                "ORDER BY created_at, source_id",
+                (album_id.lower(),),
+            ).fetchall()
+        found = []
+        for (raw,) in rows:
+            try:
+                release = json.loads(raw)
+            except ValueError:
+                continue
+            if isinstance(release, dict):
+                found.append(release)
+        return found
+
     def add(
         self, new: NewExtraRelease, *, replace: bool = False, added_by: str | None = None
     ) -> tuple[ExtraRelease, bool]:

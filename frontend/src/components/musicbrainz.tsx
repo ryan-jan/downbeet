@@ -92,6 +92,7 @@ function Choices({
   const album = result.lidarr_album
   const none = confirmation?.kind === 'none'
   const bridgeTo = confirmation?.kind === 'none' ? confirmation.lidarrReleaseId : undefined
+  const ownRelease = confirmation?.kind === 'none' && !!confirmation.ownRelease
   const [showAll, setShowAll] = useState(false)
   const sorted = sortForFiles(album?.releases ?? [], fileCount)
   // Releases with a track per file come first. The rest only on request, since they rarely fit.
@@ -124,14 +125,26 @@ function Choices({
         </p>
         <p className="text-xs text-muted-foreground">
           The files keep {result.source}'s ID in the MusicBrainz tags.
-          {album ? ' Choose the Lidarr release to match them to below.' : ''}
+          {album ? ' Choose how Lidarr should match them below.' : ''}
         </p>
       </Choice>
       {none && album && (
         <div className="space-y-2 border-l-2 pl-3" role="radiogroup" aria-label="Lidarr release">
-          <p className="text-sm text-muted-foreground">
-            Which release of {album.title}
-            {album.artist ? ` by ${album.artist}` : ''} in Lidarr should the files match?
+          <Choice
+            selected={ownRelease}
+            onSelect={() => onConfirm({ kind: 'none', ownRelease: true })}
+          >
+            <p className="font-medium">Add it to Lidarr as its own release</p>
+            <p className="text-xs text-muted-foreground">
+              Lidarr gets {result.source} {result.album_id} as a new release of {album.title}, with
+              its tracks as {result.source} lists them, so it shows the pressing the files really
+              are. Downbeet won't remove it while Lidarr has files on it.
+            </p>
+          </Choice>
+          <p className="pt-1 text-sm text-muted-foreground">
+            Or match the files to one of the releases of {album.title}
+            {album.artist ? ` by ${album.artist}` : ''} that Lidarr already has, a different
+            pressing.
           </p>
           {visible.map((release) => (
             <Choice

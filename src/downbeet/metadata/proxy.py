@@ -95,8 +95,8 @@ async def album(request: Request, album_id: str) -> Response:
     if doc is None:
         return _respond(result)
     if doc.album_id is not None:
-        extra = await run_in_threadpool(_extra(request).find, album_id=doc.album_id)
-        doc.add_releases(e.release.to_lidarr() for e in extra)
+        stored = await run_in_threadpool(_extra(request).snapshots_for_album, doc.album_id)
+        doc.add_releases(stored)
     # Mappings are found by release rather than by the album ID in the path, which may be an old ID
     # that upstream redirected.
     mappings = await run_in_threadpool(_repo(request).find_by_releases, doc.release_ids())

@@ -4,6 +4,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
+from downbeet.store.extra_releases import ReleaseSnapshot
+
 
 class FileTags(BaseModel):
     """A file's current tags, before anything is applied."""
@@ -77,6 +79,9 @@ class ApplyResult(BaseModel):
     # The tag that keeps the other source's release ID once MusicBrainz IDs replace it, such as
     # DISCOGS_RELEASE_ID.
     source_release_tag: str | None = None
+    # With no MusicBrainz equivalent, the release to add to Lidarr as its own (ADR 0004), built
+    # from the same source data the files were tagged from.
+    extra_release: ReleaseSnapshot | None = None
 
 
 class MatchHow(StrEnum):
