@@ -576,23 +576,6 @@
         "title": "Candidate",
         "type": "object"
       },
-      "Conflict": {
-        "properties": {
-          "detail": {
-            "title": "Detail",
-            "type": "string"
-          },
-          "existing": {
-            "$ref": "#/components/schemas/Mapping"
-          }
-        },
-        "required": [
-          "detail",
-          "existing"
-        ],
-        "title": "Conflict",
-        "type": "object"
-      },
       "CreatedToken": {
         "properties": {
           "token": {
@@ -666,6 +649,135 @@
           "ok"
         ],
         "title": "Decision",
+        "type": "object"
+      },
+      "ExtraRelease": {
+        "properties": {
+          "added_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By"
+          },
+          "album_id": {
+            "title": "Album Id",
+            "type": "string"
+          },
+          "artist_id": {
+            "title": "Artist Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseSnapshot"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "source",
+          "album_id",
+          "artist_id",
+          "release",
+          "origin",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ExtraRelease",
+        "type": "object"
+      },
+      "ExtraReleaseOut": {
+        "properties": {
+          "added_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By"
+          },
+          "album_id": {
+            "title": "Album Id",
+            "type": "string"
+          },
+          "artist_id": {
+            "title": "Artist Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "lidarr_album_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lidarr Album Url"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseSnapshot"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "source",
+          "album_id",
+          "artist_id",
+          "release",
+          "origin",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ExtraReleaseOut",
         "type": "object"
       },
       "FileTags": {
@@ -1775,6 +1887,39 @@
         "title": "MusicBrainzRelease",
         "type": "object"
       },
+      "NewExtraRelease": {
+        "additionalProperties": false,
+        "properties": {
+          "album_id": {
+            "title": "Album Id",
+            "type": "string"
+          },
+          "artist_id": {
+            "title": "Artist Id",
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin",
+            "default": "manual"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseSnapshot"
+          },
+          "source": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "album_id",
+          "artist_id",
+          "release"
+        ],
+        "title": "NewExtraRelease",
+        "type": "object"
+      },
       "NewMapping": {
         "additionalProperties": false,
         "properties": {
@@ -2342,6 +2487,189 @@
         "title": "QueueResult",
         "type": "object"
       },
+      "ReleaseMedium": {
+        "additionalProperties": false,
+        "properties": {
+          "Format": {
+            "default": "Digital Media",
+            "title": "Format",
+            "type": "string"
+          },
+          "Name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "Position": {
+            "minimum": 1.0,
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Position"
+        ],
+        "title": "ReleaseMedium",
+        "type": "object"
+      },
+      "ReleaseSnapshot": {
+        "additionalProperties": false,
+        "description": "One release, as the proxy adds it to an `album/{id}` response.",
+        "properties": {
+          "Country": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Country",
+            "type": "array"
+          },
+          "Disambiguation": {
+            "default": "",
+            "title": "Disambiguation",
+            "type": "string"
+          },
+          "Id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "Label": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Label",
+            "type": "array"
+          },
+          "Media": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseMedium"
+            },
+            "minItems": 1,
+            "title": "Media",
+            "type": "array"
+          },
+          "OldIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Oldids",
+            "type": "array"
+          },
+          "ReleaseDate": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Releasedate"
+          },
+          "Status": {
+            "default": "Official",
+            "title": "Status",
+            "type": "string"
+          },
+          "Title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "TrackCount": {
+            "minimum": 1.0,
+            "title": "Trackcount",
+            "type": "integer"
+          },
+          "Tracks": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseTrack"
+            },
+            "minItems": 1,
+            "title": "Tracks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "Id",
+          "Title",
+          "Media",
+          "TrackCount",
+          "Tracks"
+        ],
+        "title": "ReleaseSnapshot",
+        "type": "object"
+      },
+      "ReleaseTrack": {
+        "additionalProperties": false,
+        "properties": {
+          "ArtistId": {
+            "title": "Artistid",
+            "type": "string"
+          },
+          "DurationMs": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Durationms",
+            "type": "integer"
+          },
+          "Id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "MediumNumber": {
+            "minimum": 1.0,
+            "title": "Mediumnumber",
+            "type": "integer"
+          },
+          "OldIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Oldids",
+            "type": "array"
+          },
+          "OldRecordingIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Oldrecordingids",
+            "type": "array"
+          },
+          "RecordingId": {
+            "title": "Recordingid",
+            "type": "string"
+          },
+          "TrackName": {
+            "minLength": 1,
+            "title": "Trackname",
+            "type": "string"
+          },
+          "TrackNumber": {
+            "minLength": 1,
+            "title": "Tracknumber",
+            "type": "string"
+          },
+          "TrackPosition": {
+            "minimum": 1.0,
+            "title": "Trackposition",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "Id",
+          "ArtistId",
+          "RecordingId",
+          "TrackName",
+          "TrackNumber",
+          "TrackPosition",
+          "MediumNumber"
+        ],
+        "title": "ReleaseTrack",
+        "type": "object"
+      },
       "Selection": {
         "properties": {
           "all": {
@@ -2716,6 +3044,40 @@
         ],
         "title": "WorkerState",
         "type": "string"
+      },
+      "downbeet__api__extra_releases__Conflict": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "existing": {
+            "$ref": "#/components/schemas/ExtraRelease"
+          }
+        },
+        "required": [
+          "detail",
+          "existing"
+        ],
+        "title": "Conflict",
+        "type": "object"
+      },
+      "downbeet__api__mappings__Conflict": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "existing": {
+            "$ref": "#/components/schemas/Mapping"
+          }
+        },
+        "required": [
+          "detail",
+          "existing"
+        ],
+        "title": "Conflict",
+        "type": "object"
       }
     }
   },
@@ -3116,6 +3478,240 @@
         "summary": "Start Backfill",
         "tags": [
           "backfill"
+        ]
+      }
+    },
+    "/api/extra-releases": {
+      "get": {
+        "operationId": "list_extra_releases_api_extra_releases_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "album_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Album Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artist_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artist Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExtraReleaseOut"
+                  },
+                  "title": "Response List Extra Releases Api Extra Releases Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Extra Releases",
+        "tags": [
+          "extra releases"
+        ]
+      },
+      "post": {
+        "operationId": "add_extra_release_api_extra_releases_post",
+        "parameters": [
+          {
+            "description": "Replace an existing snapshot",
+            "in": "query",
+            "name": "replace",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Replace an existing snapshot",
+              "title": "Replace",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewExtraRelease"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Already recorded"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtraRelease"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/downbeet__api__extra_releases__Conflict"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Add Extra Release",
+        "tags": [
+          "extra releases"
+        ]
+      }
+    },
+    "/api/extra-releases/{source_id}": {
+      "delete": {
+        "operationId": "delete_extra_release_api_extra_releases__source_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Delete without asking Lidarr, when Downbeet can't reach it. Never overrides Lidarr reporting files on the release.",
+            "in": "query",
+            "name": "force",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Delete without asking Lidarr, when Downbeet can't reach it. Never overrides Lidarr reporting files on the release.",
+              "title": "Force",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtraRelease"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Delete Extra Release",
+        "tags": [
+          "extra releases"
+        ]
+      },
+      "get": {
+        "operationId": "get_extra_release_api_extra_releases__source_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtraReleaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Extra Release",
+        "tags": [
+          "extra releases"
         ]
       }
     },
@@ -3846,7 +4442,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Conflict"
+                  "$ref": "#/components/schemas/downbeet__api__mappings__Conflict"
                 }
               }
             },
@@ -4652,7 +5248,7 @@
     },
     "/metadata/recent/album": {
       "get": {
-        "description": "Upstream's changed albums, plus albums whose mappings changed since `since`.\n\nWithin a scheduled artist refresh, Lidarr only refreshes the albums listed here.",
+        "description": "Upstream's changed albums, plus albums whose mappings or extra releases changed.\n\nWithin a scheduled artist refresh, Lidarr only refreshes the albums listed here.",
         "operationId": "recent_album_metadata_recent_album_get",
         "responses": {
           "200": {

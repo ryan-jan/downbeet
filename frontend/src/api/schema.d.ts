@@ -192,6 +192,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/extra-releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Extra Releases */
+        get: operations["list_extra_releases_api_extra_releases_get"];
+        put?: never;
+        /** Add Extra Release */
+        post: operations["add_extra_release_api_extra_releases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/extra-releases/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Extra Release */
+        get: operations["get_extra_release_api_extra_releases__source_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Extra Release */
+        delete: operations["delete_extra_release_api_extra_releases__source_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/inbox": {
         parameters: {
             query?: never;
@@ -753,7 +789,7 @@ export interface paths {
         };
         /**
          * Recent Album
-         * @description Upstream's changed albums, plus albums whose mappings changed since `since`.
+         * @description Upstream's changed albums, plus albums whose mappings or extra releases changed.
          *
          *     Within a scheduled artist refresh, Lidarr only refreshes the albums listed here.
          */
@@ -1023,12 +1059,6 @@ export interface components {
             /** Year */
             year?: number | null;
         };
-        /** Conflict */
-        Conflict: {
-            /** Detail */
-            detail: string;
-            existing: components["schemas"]["Mapping"];
-        };
         /** CreatedToken */
         CreatedToken: {
             token: components["schemas"]["ApiToken"];
@@ -1054,6 +1084,58 @@ export interface components {
             /** Ok */
             ok: boolean;
             proposal?: components["schemas"]["Proposal"] | null;
+        };
+        /** ExtraRelease */
+        ExtraRelease: {
+            /** Added By */
+            added_by?: string | null;
+            /** Album Id */
+            album_id: string;
+            /** Artist Id */
+            artist_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            origin: components["schemas"]["Origin"];
+            release: components["schemas"]["ReleaseSnapshot"];
+            /** Source */
+            source: string;
+            /** Source Id */
+            source_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ExtraReleaseOut */
+        ExtraReleaseOut: {
+            /** Added By */
+            added_by?: string | null;
+            /** Album Id */
+            album_id: string;
+            /** Artist Id */
+            artist_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Lidarr Album Url */
+            lidarr_album_url?: string | null;
+            origin: components["schemas"]["Origin"];
+            release: components["schemas"]["ReleaseSnapshot"];
+            /** Source */
+            source: string;
+            /** Source Id */
+            source_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /**
          * FileTags
@@ -1430,6 +1512,18 @@ export interface components {
             /** Track Count */
             track_count?: number | null;
         };
+        /** NewExtraRelease */
+        NewExtraRelease: {
+            /** Album Id */
+            album_id: string;
+            /** Artist Id */
+            artist_id: string;
+            /** @default manual */
+            origin: components["schemas"]["Origin"];
+            release: components["schemas"]["ReleaseSnapshot"];
+            /** Source */
+            source: string;
+        };
         /** NewMapping */
         NewMapping: {
             /** Album Id */
@@ -1641,6 +1735,81 @@ export interface components {
              */
             kept_decision: number;
         };
+        /** ReleaseMedium */
+        ReleaseMedium: {
+            /**
+             * Format
+             * @default Digital Media
+             */
+            Format: string;
+            /**
+             * Name
+             * @default
+             */
+            Name: string;
+            /** Position */
+            Position: number;
+        };
+        /**
+         * ReleaseSnapshot
+         * @description One release, as the proxy adds it to an `album/{id}` response.
+         */
+        ReleaseSnapshot: {
+            /** Country */
+            Country?: string[];
+            /**
+             * Disambiguation
+             * @default
+             */
+            Disambiguation: string;
+            /** Id */
+            Id: string;
+            /** Label */
+            Label?: string[];
+            /** Media */
+            Media: components["schemas"]["ReleaseMedium"][];
+            /** Oldids */
+            OldIds?: string[];
+            /** Releasedate */
+            ReleaseDate?: string | null;
+            /**
+             * Status
+             * @default Official
+             */
+            Status: string;
+            /** Title */
+            Title: string;
+            /** Trackcount */
+            TrackCount: number;
+            /** Tracks */
+            Tracks: components["schemas"]["ReleaseTrack"][];
+        };
+        /** ReleaseTrack */
+        ReleaseTrack: {
+            /** Artistid */
+            ArtistId: string;
+            /**
+             * Durationms
+             * @default 0
+             */
+            DurationMs: number;
+            /** Id */
+            Id: string;
+            /** Mediumnumber */
+            MediumNumber: number;
+            /** Oldids */
+            OldIds?: string[];
+            /** Oldrecordingids */
+            OldRecordingIds?: string[];
+            /** Recordingid */
+            RecordingId: string;
+            /** Trackname */
+            TrackName: string;
+            /** Tracknumber */
+            TrackNumber: string;
+            /** Trackposition */
+            TrackPosition: number;
+        };
         /** Selection */
         Selection: {
             /**
@@ -1769,6 +1938,18 @@ export interface components {
          * @enum {string}
          */
         WorkerState: "stopped" | "starting" | "ready" | "failed";
+        /** Conflict */
+        downbeet__api__extra_releases__Conflict: {
+            /** Detail */
+            detail: string;
+            existing: components["schemas"]["ExtraRelease"];
+        };
+        /** Conflict */
+        downbeet__api__mappings__Conflict: {
+            /** Detail */
+            detail: string;
+            existing: components["schemas"]["Mapping"];
+        };
     };
     responses: never;
     parameters: never;
@@ -2135,6 +2316,181 @@ export interface operations {
                 };
             };
             /** @description A backfill is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_extra_releases_api_extra_releases_get: {
+        parameters: {
+            query?: {
+                album_id?: string | null;
+                artist_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraReleaseOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_extra_release_api_extra_releases_post: {
+        parameters: {
+            query?: {
+                /** @description Replace an existing snapshot */
+                replace?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewExtraRelease"];
+            };
+        };
+        responses: {
+            /** @description Already recorded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraRelease"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["downbeet__api__extra_releases__Conflict"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_extra_release_api_extra_releases__source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraReleaseOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_extra_release_api_extra_releases__source_id__delete: {
+        parameters: {
+            query?: {
+                /** @description Delete without asking Lidarr, when Downbeet can't reach it. Never overrides Lidarr reporting files on the release. */
+                force?: boolean;
+            };
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraRelease"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2649,7 +3005,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Conflict"];
+                    "application/json": components["schemas"]["downbeet__api__mappings__Conflict"];
                 };
             };
             /** @description Unprocessable Content */

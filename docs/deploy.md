@@ -323,6 +323,21 @@ asks no metadata source anything. Candidates are only searched when you open an 
 Discogs allows about 60 requests a minute. An album you've already tagged or skipped stays as it is,
 however often it's queued again.
 
+## 9. Extra releases
+
+Some pressings have no MusicBrainz equivalent, such as a vinyl reissue that drops a track. Downbeet
+can add one to its Lidarr album as a release of its own (ADR 0004), so Lidarr shows the pressing your
+files really are and matches them to it. Downbeet stores a snapshot of the release and serves it
+from its own database, so Lidarr never waits on Discogs. Albums without one are unchanged.
+
+`/api/extra-releases` lists, adds and deletes them, and Downbeet asks Lidarr to refresh the artist
+after each change. A source ID is either an extra release or a mapping, never both.
+
+Downbeet refuses to delete an extra release while Lidarr has files on any of its tracks. Lidarr would
+drop the release, switch the album to another one and scatter the files, some onto the wrong release
+and the rest unmapped. Retag the files or delete them in Lidarr first. Without a connection to Lidarr,
+Downbeet can't check, so deleting needs `force=true`. Forcing never overrides Lidarr reporting files.
+
 ## Rolling back
 
 Clear Lidarr's metadata source.
@@ -335,6 +350,12 @@ Lidarr returns to its own metadata server straight away. You can then stop Downb
 old IDs it has already stored until it next refreshes each artist, and then drops them. Nothing
 breaks in between. Those releases just keep matching the extra IDs for a while. Mappings stay in
 Downbeet's database, so pointing Lidarr back at Downbeet later restores them on the next refresh.
+
+Extra releases don't survive a rollback. Lidarr's own metadata server doesn't know them, so the next
+refresh of each artist drops them and scatters the files on them, as deleting one would. Before
+rolling back, retag those albums to a MusicBrainz release, or accept that Lidarr will show their
+files as unmapped. Pointing Lidarr back at Downbeet and refreshing recovers them, as long as
+Downbeet's database still has them, so back up the data directory too.
 
 ## Upgrading Lidarr
 

@@ -129,6 +129,21 @@ MIGRATIONS: tuple[str, ...] = (
         last_used_at   TEXT
     );
     """,
+    """
+    CREATE TABLE extra_releases (
+        id          INTEGER PRIMARY KEY,
+        source_id   TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        source      TEXT NOT NULL,
+        album_id    TEXT NOT NULL,
+        artist_id   TEXT NOT NULL,
+        release     TEXT NOT NULL,
+        origin      TEXT NOT NULL,
+        added_by    TEXT,
+        created_at  TEXT NOT NULL,
+        updated_at  TEXT NOT NULL
+    );
+    CREATE INDEX extra_releases_album ON extra_releases (album_id);
+    """,
 )
 
 

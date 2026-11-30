@@ -1,6 +1,18 @@
 """Downbeet's own persistent state."""
 
 from downbeet.store.db import Database
+from downbeet.store.extra_releases import (
+    ExtraRelease,
+    ExtraReleaseConflict,
+    ExtraReleaseError,
+    ExtraReleaseNotFound,
+    ExtraReleaseRepository,
+    InvalidExtraRelease,
+    NewExtraRelease,
+    ReleaseMedium,
+    ReleaseSnapshot,
+    ReleaseTrack,
+)
 from downbeet.store.inbox import (
     OPEN_STATES,
     Guess,
@@ -33,18 +45,25 @@ from downbeet.store.proposals import (
 __all__ = [
     "OPEN_STATES",
     "Database",
+    "ExtraRelease",
+    "ExtraReleaseConflict",
+    "ExtraReleaseError",
+    "ExtraReleaseNotFound",
+    "ExtraReleaseRepository",
     "Guess",
     "InboxItem",
     "InboxItemNotFound",
     "InboxRepository",
     "InboxSource",
     "InboxState",
+    "InvalidExtraRelease",
     "InvalidMapping",
     "Mapping",
     "MappingConflict",
     "MappingError",
     "MappingNotFound",
     "MappingRepository",
+    "NewExtraRelease",
     "NewInboxItem",
     "NewMapping",
     "NewProposal",
@@ -54,4 +73,7 @@ __all__ = [
     "ProposalNotFound",
     "ProposalRepository",
     "ProposalStatus",
+    "ReleaseMedium",
+    "ReleaseSnapshot",
+    "ReleaseTrack",
 ]

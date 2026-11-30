@@ -102,6 +102,14 @@ def _format(ts: datetime) -> str:
     return ts.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def log_change(conn: sqlite3.Connection, artist_id: str, album_id: str, at: str) -> None:
+    """Record that an artist's album changed, for the `recent/artist` and `recent/album` feeds."""
+    conn.execute(
+        "INSERT INTO mapping_changes (artist_id, album_id, changed_at) VALUES (?, ?, ?)",
+        (artist_id, album_id, at),
+    )
+
+
 def _row(row: sqlite3.Row) -> Mapping:
     data = dict(row)
     del data["id"]  # internal row ID, not part of the mapping
@@ -198,7 +206,7 @@ class MappingRepository:
                         row["id"],
                     ),
                 )
-                self._log_change(conn, existing.artist_id, existing.album_id, now)
+                log_change(conn, existing.artist_id, existing.album_id, now)
             else:
                 conn.execute(
                     "INSERT INTO release_mappings (source_id, source, release_id, album_id, "
@@ -214,7 +222,7 @@ class MappingRepository:
                         now,
                     ),
                 )
-            self._log_change(conn, new.artist_id, new.album_id, now)
+            log_change(conn, new.artist_id, new.album_id, now)
             saved = conn.execute(
                 "SELECT * FROM release_mappings WHERE source_id = ?", (new.source_id,)
             ).fetchone()
@@ -229,7 +237,7 @@ class MappingRepository:
                 raise MappingNotFound(source_id)
             existing = _row(row)
             conn.execute("DELETE FROM release_mappings WHERE id = ?", (row["id"],))
-            self._log_change(conn, existing.artist_id, existing.album_id, utc_timestamp())
+            log_change(conn, existing.artist_id, existing.album_id, utc_timestamp())
         return existing
 
     def artists_changed_since(self, since: datetime) -> list[str]:
@@ -275,10 +283,13 @@ class MappingRepository:
                 f"release {new.release_id} is already recorded as a source ID, so it can't also "
                 "be a release"
             )
-
-    @staticmethod
-    def _log_change(conn: sqlite3.Connection, artist_id: str, album_id: str, at: str) -> None:
-        conn.execute(
-            "INSERT INTO mapping_changes (artist_id, album_id, changed_at) VALUES (?, ?, ?)",
-            (artist_id, album_id, at),
-        )
+        # One ID, one role (ADR 0004). Lidarr can't tell a release's own ID from an old ID.
+        clash = conn.execute(
+            "SELECT source_id FROM extra_releases WHERE source_id IN (?, ?) LIMIT 1",
+            (new.source_id, new.release_id),
+        ).fetchone()
+        if clash:
+            raise InvalidMapping(
+                f"{clash[0]!r} is already an extra release in Lidarr, so it can't also be part of "
+                "a mapping"
+            )

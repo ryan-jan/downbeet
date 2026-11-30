@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI
 from downbeet import __version__, metadata
 from downbeet.api import auth as auth_api
 from downbeet.api import backfill as backfill_api
+from downbeet.api import extra_releases as extra_releases_api
 from downbeet.api import health
 from downbeet.api import inbox as inbox_api
 from downbeet.api import library as library_api
@@ -26,7 +27,13 @@ from downbeet.lidarr import LidarrClient, PathMapper, RefreshTrigger
 from downbeet.ports import PortSplit
 from downbeet.proposals import Proposer, proposer_runner
 from downbeet.settings import Settings
-from downbeet.store import Database, InboxRepository, MappingRepository, ProposalRepository
+from downbeet.store import (
+    Database,
+    ExtraReleaseRepository,
+    InboxRepository,
+    MappingRepository,
+    ProposalRepository,
+)
 from downbeet.store.auth import AuthRepository
 from downbeet.store.library import LibraryRepository
 from downbeet.tagging import worker as tagging_worker
@@ -59,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db = Database(settings.database_path)
         db.migrate()
         app.state.mappings = MappingRepository(db)
+        app.state.extra_releases = ExtraReleaseRepository(db)
         app.state.proposals = ProposalRepository(db)
         app.state.inbox = InboxRepository(db)
         app.state.library = LibraryRepository(db)
@@ -194,6 +202,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     signed_in = [Depends(require_user)]
     for router in (
         mappings_api.router,
+        extra_releases_api.router,
         backfill_api.router,
         proposals_api.router,
         inbox_api.router,

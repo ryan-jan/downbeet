@@ -1,6 +1,7 @@
-"""Add recorded source IDs to Lidarr's metadata responses.
+"""Add recorded source IDs and extra releases to Lidarr's metadata responses.
 
-Lidarr matches a file whose release tag holds an ID found in a release's OldIds. The upstream mixes
+Lidarr matches a file whose release tag holds an ID found in a release's OldIds, or a release's own
+ID, which is how an extra release's files match (ADR 0004). The upstream mixes
 key casing (albums use `Releases`, releases use `Id` and `OldIds`, the change feeds use lowercase),
 and Lidarr reads keys case-insensitively, so keys are matched the same way here. A response is only
 re-serialised when something is added. Otherwise the upstream's bytes pass through untouched.
@@ -34,6 +35,7 @@ class AlbumDocument:
 
     data: dict[str, Any]
     added: dict[str, list[str]] = field(default_factory=dict)
+    added_releases: list[str] = field(default_factory=list)
 
     @classmethod
     def parse(cls, body: bytes) -> "AlbumDocument | None":
@@ -48,6 +50,50 @@ class AlbumDocument:
         key = _key(self.data, "releases")
         releases = self.data.get(key) if key else None
         return [r for r in releases if isinstance(r, dict)] if isinstance(releases, list) else []
+
+    @property
+    def album_id(self) -> str | None:
+        value = self.data.get(_key(self.data, "id") or "")
+        return value if isinstance(value, str) else None
+
+    @property
+    def changed(self) -> bool:
+        return bool(self.added or self.added_releases)
+
+    def add_releases(self, releases: Iterable[dict[str, Any]]) -> None:
+        """Append extra releases to the album, and their statuses to its `releasestatuses`.
+
+        A release whose ID the album already uses, as a release's own ID or an old ID, is skipped,
+        because two releases for one ID aborts Lidarr's imports.
+        """
+        key = _key(self.data, "releases") or "Releases"
+        existing = self.data.get(key)
+        if not isinstance(existing, list):
+            return
+        taken = {
+            i.lower()
+            for r in self.releases
+            for i in (r.get(_key(r, "id") or ""), *self._old_ids(r))
+            if isinstance(i, str)
+        }
+        statuses_key = _key(self.data, "releasestatuses") or "releasestatuses"
+        statuses = self.data.get(statuses_key)
+        if not isinstance(statuses, list):
+            statuses = []
+        for release in releases:
+            rid = release["Id"]
+            if rid.lower() in taken:
+                log.warning(
+                    "not adding an extra release whose ID the album already uses", release_id=rid
+                )
+                continue
+            existing.append(release)
+            taken.add(rid.lower())
+            self.added_releases.append(rid)
+            if release["Status"] not in statuses:
+                statuses.append(release["Status"])
+        if self.added_releases:
+            self.data[statuses_key] = statuses
 
     def release_ids(self) -> list[str]:
         ids = (r.get(_key(r, "id") or "") for r in self.releases)

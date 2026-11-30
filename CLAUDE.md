@@ -90,11 +90,14 @@ src/downbeet/
   settings.py   pydantic-settings model
   metadata/     Lidarr's metadata API under /metadata
     proxy.py    the six routes Lidarr calls
-    inject.py   adds recorded IDs to album OldIds and to the recent/artist and recent/album feeds
+    inject.py   adds recorded IDs to album OldIds, extra releases to albums, and changed albums
+                and artists to the recent/artist and recent/album feeds
     upstream.py pooled httpx client for the upstream metadata server, created in the app lifespan
   store/        Downbeet's SQLite database in the data directory
     db.py       connections, write transactions (BEGIN IMMEDIATE) and versioned migrations
     mappings.py source ID -> Lidarr release mappings, their rules and the change log
+    extra_releases.py  source-only pressings served as releases of their album (ADR 0004), as
+                Lidarr-shaped snapshots. One ID, one role with mappings
     proposals.py proposals waiting for review. A rejected one is never proposed again
     inbox.py    inbox items. One folder is one item, with every source that found it. Pass order
     library.py  the library index the scan replaces, listed and filtered without Lidarr
@@ -125,6 +128,7 @@ src/downbeet/
     auth.py     /api/auth: status, first-run setup, sign in and out, password, users, API tokens
     health.py   /healthz. Lidarr problems are warnings with a 200, never a failed health check
     mappings.py /api/mappings, which asks for a refresh after each change
+    extra_releases.py /api/extra-releases. Refuses to delete one Lidarr has files on
     backfill.py /api/backfill, which starts a backfill in the server and reports on it
     proposals.py /api/proposals: scan, list, accept and reject
     tagging.py  /api/tagging: preview, match, apply, jobs and their SSE events, status

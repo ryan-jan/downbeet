@@ -17,7 +17,7 @@ from starlette.status import HTTP_200_OK, HTTP_404_NOT_FOUND, HTTP_503_SERVICE_U
 from downbeet.metadata.inject import AlbumDocument, add_recent_items
 from downbeet.metadata.upstream import UpstreamClient, UpstreamResponse, UpstreamUnavailable
 from downbeet.settings import Settings
-from downbeet.store import MappingRepository
+from downbeet.store import ExtraReleaseRepository, MappingRepository
 
 log = structlog.get_logger(__name__)
 
@@ -61,6 +61,11 @@ def _repo(request: Request) -> MappingRepository:
     return repo
 
 
+def _extra(request: Request) -> ExtraReleaseRepository:
+    repo: ExtraReleaseRepository = request.app.state.extra_releases
+    return repo
+
+
 def _checked(entity_id: str) -> str:
     if not _ID.fullmatch(entity_id):
         raise HTTPException(HTTP_404_NOT_FOUND)
@@ -89,19 +94,21 @@ async def album(request: Request, album_id: str) -> Response:
     doc = AlbumDocument.parse(result.content)
     if doc is None:
         return _respond(result)
+    if doc.album_id is not None:
+        extra = await run_in_threadpool(_extra(request).find, album_id=doc.album_id)
+        doc.add_releases(e.release.to_lidarr() for e in extra)
     # Mappings are found by release rather than by the album ID in the path, which may be an old ID
     # that upstream redirected.
     mappings = await run_in_threadpool(_repo(request).find_by_releases, doc.release_ids())
-    if not mappings:
-        return _respond(result)
-
     ids_by_release: dict[str, list[str]] = defaultdict(list)
     for mapping in mappings:
         ids_by_release[mapping.release_id].append(mapping.source_id)
     doc.add_old_ids(ids_by_release)
-    if not doc.added:
+    if not doc.changed:
         return _respond(result)
-    log.debug("added old IDs", album_id=album_id, added=doc.added)
+    log.debug(
+        "added to an album", album_id=album_id, old_ids=doc.added, releases=doc.added_releases
+    )
     return _respond(result, doc.to_bytes())
 
 
@@ -147,7 +154,7 @@ async def recent_artist(request: Request) -> Response:
 
 @router.get("/recent/album")
 async def recent_album(request: Request) -> Response:
-    """Upstream's changed albums, plus albums whose mappings changed since `since`.
+    """Upstream's changed albums, plus albums whose mappings or extra releases changed.
 
     Within a scheduled artist refresh, Lidarr only refreshes the albums listed here.
     """
